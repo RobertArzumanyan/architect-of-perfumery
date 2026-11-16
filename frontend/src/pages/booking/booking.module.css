@@ -1,0 +1,40 @@
+/* 15–18 Booking — Figma 17: calendar 780 wide (cells 107×60, 4 px gaps, centred numbers), summary panel 476, slots 101×44. */
+.layout { display: grid; grid-template-columns: minmax(0, 780fr) minmax(0, 476fr); column-gap: 40px; padding-top: 50px; padding-bottom: 120px; align-items: start; }
+.cal { border: 1px solid var(--c-input-border); padding: 21px 20px 24px; }
+.calHead { display: flex; align-items: center; justify-content: space-between; }
+.calHead h2 { font-size: 17px; line-height: 19px; font-weight: 400; }
+.calHead button { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.calHead button:disabled { opacity: .3; }
+.week, .days { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: 4px; padding: 0 1px; }
+.week { margin-top: 23px; font-size: 12px; color: var(--c-muted); text-align: center; }
+.days { row-gap: 4px; margin-top: 17px; }
+.day { height: 60px; display: flex; align-items: center; justify-content: center; padding: 0; font-size: 14px; background: transparent; color: var(--c-faint); }
+.day[data-state='free'] { background: var(--c-tint, #eef3ef); color: var(--c-text); cursor: pointer; }
+.day[data-state='busy'] { background: #eceae4; color: #a09d95; cursor: not-allowed; }
+.day[aria-pressed='true'] { background: var(--c-primary); color: #fff; }
+[data-theme='christmas'] .day[aria-pressed='true'] { background: var(--c-wine); }
+.day:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.legend { display: flex; gap: 25px; margin-top: 20px; font-size: 12px; color: var(--c-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; display: inline-block; }
+.panel { border: 1px solid var(--c-input-border); padding: 30px 24px 28px; min-height: 500px; display: flex; flex-direction: column; }
+.panel h3 { font-size: 18px; line-height: 20px; font-weight: 400; }
+.panel h4 { margin-top: 22px; font-size: 16px; line-height: 18px; font-weight: 400; }
+.panelText { margin-top: 12px; font-size: 14px; line-height: 22px; color: var(--c-muted); white-space: pre-line; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+.slot { height: 44px; border: 1px solid var(--c-input-border); background: #fff; font-size: 14px; }
+.slot:disabled { background: #eceae4; color: #a09d95; cursor: not-allowed; }
+.slot[aria-pressed='true'] { background: var(--c-primary); color: #fff; }
+[data-theme='christmas'] .slot[aria-pressed='true'] { background: var(--c-wine); }
+.panelFoot { margin-top: auto; padding-top: 24px; }
+.fields { display: flex; flex-direction: column; gap: 7px; margin-top: 16px; }
+.confirm { max-width: 640px; margin: 50px auto 120px; border: 1px solid var(--c-input-border); padding: 42px 24px 24px; text-align: center; }
+.check { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: var(--c-success); display: flex; align-items: center; justify-content: center; color: #fff; }
+.confirm h2 { margin-top: 8px; font-size: 30px; line-height: 34px; font-weight: 400; }
+.rows { margin-top: 60px; text-align: left; }
+.rows div { display: flex; justify-content: space-between; padding: 0 0 12px; border-bottom: 1px solid var(--c-input-border); font-size: 14px; }
+.rows div + div { padding-top: 16px; }
+.rows dt { color: var(--c-muted); } .rows dd { font-weight: 500; }
+.btns { display: flex; flex-direction: column; gap: 8px; margin-top: 54px; }
+@media (max-width: 1279px) { .layout { grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; } .week, .days { column-gap: 4px; } }
+@media (max-width: 1023px) { .layout { grid-template-columns: 1fr; padding-top: 24px; } .day { height: 48px; } .panel { min-height: 0; } .legend { flex-wrap: wrap; gap: 12px 20px; } }

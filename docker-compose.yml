@@ -1,0 +1,42 @@
+# Local / production-like stack: PostgreSQL 16 + API + worker + web (nginx serving the built SPA).
+#   cp .env.example .env   (fill in passwords)
+#   docker compose up -d --build
+#   docker compose run --rm api npm run migrate
+#   docker compose run --rm api npm run seed -- --placeholders
+#   docker compose run --rm -it api npm run create-admin
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aop
+      POSTGRES_USER: aop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    ports: [ "127.0.0.1:5432:5432" ]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U aop -d aop"], interval: 5s, retries: 20 }
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgres://aop:${POSTGRES_PASSWORD}@db:5432/aop
+    depends_on: { db: { condition: service_healthy } }
+    volumes: [ "uploads:/data/uploads" ]
+    ports: [ "127.0.0.1:4000:4000" ]
+
+  worker:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    command: ["node", "src/jobs/worker.js"]
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgres://aop:${POSTGRES_PASSWORD}@db:5432/aop
+    depends_on: { db: { condition: service_healthy } }
+
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    depends_on: [ api ]
+    ports: [ "127.0.0.1:8080:80" ]
+
+volumes:
+  pgdata:
+  uploads:

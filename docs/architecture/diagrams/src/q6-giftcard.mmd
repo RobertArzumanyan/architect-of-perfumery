@@ -1,0 +1,11 @@
+flowchart TD
+  A[22 Gift Card page: design, amount,<br/>recipient, message, send date] --> B[POST /cart/gift-cards<br/>cart_gift_card_items, no variant]
+  B --> C[Checkout T3: order_items item_type gift_card<br/>+ order_gift_card_lines<br/>no stock, no delivery if gift-card only<br/>never eligible for 5+1, D30]
+  C --> D{Payment}
+  D -- paid --> E[T5 / T12: INSERT gift_cards<br/>ON CONFLICT purchase_order_item_id DO NOTHING<br/>code generated, only its hash stored<br/>ledger: issue]
+  D -- failed / expired --> F[No card is ever issued]
+  E --> G{send_at reached?}
+  G -- no --> H[Job waits, SKIP LOCKED]
+  H --> G
+  G -- yes --> I[Outbox email to the recipient with the code<br/>sent_at set, dedupe key]
+  I --> J[Recipient pays with the code at 42 Checkout<br/>conditional balance debit, hold → capture / release]

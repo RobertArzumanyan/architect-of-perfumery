@@ -1,0 +1,101 @@
+/* ===== Header — Figma "Desktop / Header" 1440×88 (Regular #fff, Christmas #fbf6ea) ===== */
+.header { position: sticky; top: 0; z-index: 50; background: var(--c-header); border-bottom: 1px solid var(--c-line); }
+.headerInner { position: relative; max-width: var(--frame); height: 87px; /* + 1 px rule = Figma 88 */ margin: 0 auto; }
+.brand { position: absolute; left: 5%; top: 16px; display: flex; align-items: center; gap: 13px; }
+.brand img { width: 37px; height: 56px; object-fit: contain; }
+.wordmark { font-weight: 500; font-size: 17px; letter-spacing: 3px; color: var(--c-primary); }
+.nav { position: absolute; inset: 0; pointer-events: none; }
+.navLink { position: absolute; top: 36px; font-size: 14px; color: var(--c-text); pointer-events: auto; white-space: nowrap; transition: color .15s; }
+.navLink:hover { color: var(--c-nav-active); }
+.navActive { color: var(--c-nav-active); }
+/* x positions from Figma (percent of 1440): 300, 396, 622, 812, 962, 1034 */
+.n1 { left: 20.83%; } .n2 { left: 27.5%; } .n3 { left: 43.19%; } .n4 { left: 56.39%; } .n5 { left: 66.81%; } .n6 { left: 71.81%; }
+.tools { position: absolute; right: 5.21%; top: 36px; display: flex; align-items: center; gap: 21px; }
+.toolBtn { position: relative; display: inline-flex; color: var(--c-text); }
+.toolBtn:hover { color: var(--c-nav-active); }
+.count { position: absolute; top: -7px; right: -9px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--c-nav-active); color: #fff; font-size: 10px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; }
+/* Language switcher (added by owner request; styled as header nav text) */
+.lang { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--c-muted); margin-right: 3px; }
+.lang button { color: var(--c-muted); letter-spacing: .5px; }
+.lang button[aria-current='true'] { color: var(--c-text); font-weight: 500; }
+.lang span { color: var(--c-line-strong); }
+.mobileOnly { display: none; }
+@media (max-width: 1180px) {
+  .nav, .desktopOnly { display: none; }
+  .mobileOnly { display: inline-flex; }
+  .headerInner { height: 63px; }
+  .brand { left: 50%; top: 4px; transform: translateX(-50%); }
+  .brand img { width: 37px; height: 56px; }
+  .wordmark { display: none; }
+  .tools { top: 22px; right: 20px; gap: 18px; }
+  .burger { position: absolute; left: 20px; top: 24px; display: inline-flex; }
+}
+
+/* ===== Holiday Bar — Figma "Desktop / Holiday Bar" 1440×44, wine, Medium 13, ls 0.5, ivory text ===== */
+.holidayBar { position: relative; height: var(--holiday-bar-h); background: #6e1423; color: #fbf6ea; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 13px; letter-spacing: .5px; padding: 0 64px; text-align: center; }
+.holidayFlake { position: absolute; top: 50%; transform: translateY(-50%); width: 18px; height: 16px; }
+.flakeL { left: 5.07%; } .flakeR { right: 5.07%; }
+.holidayM { display: none; }
+/* mobile Holiday Bar 390×36: countdown only, 12 Regular, no snowflakes (Figma Christmas mobile) */
+@media (max-width: 1023px) { .holidayBar { font-weight: 400; font-size: 12px; letter-spacing: 0; padding: 0 20px; } .holidayFlake, .holidayD { display: none; } .holidayM { display: inline; } }
+
+/* ===== Garland strip under the header (Christmas, all storefront pages) ===== */
+.garland { position: absolute; left: 50%; top: calc(100% - 23px); width: 1440px; height: 74px; transform: translateX(-50%); pointer-events: none; z-index: 2; }
+/* mobile: the Figma mobile garland (390×64) hangs 24 px over the header's bottom edge */
+@media (max-width: 1023px) { .garland { left: 0; width: 100%; height: auto; top: calc(100% - 24px); transform: none; } }
+
+/* ===== Footer — Regular #1f3d2f / Christmas #0b2f26 with snowy treeline ===== */
+.footer { position: relative; background: var(--c-footer); color: #fff; }
+/* 12 Footer — desktop 1440×460: logo y 50, columns at x 520 / 800, rows every 34 px, rule y 390, © y 415 */
+.footerInner { max-width: var(--frame); margin: 0 auto; padding: 50px var(--gutter) 30px; display: grid; grid-template-columns: 448px 280px 1fr; }
+.footerBrand img { width: 67px; height: 100px; object-fit: contain; }
+.footerWord { margin-top: 18px; font-size: 22px; line-height: 25px; letter-spacing: 4px; }
+.footerTag { margin-top: 17px; font-size: 14px; line-height: 16px; color: var(--c-on-dark-muted); }
+.footerHead { font-weight: 500; font-size: 12px; line-height: 13px; letter-spacing: 2px; color: var(--c-on-dark-muted); margin: 34px 0 25px; }
+.footerList { display: flex; flex-direction: column; gap: 18px; font-size: 14px; line-height: 16px; }
+.footerList a:hover { color: var(--c-on-dark-muted); }
+.footerBottom { grid-column: 1 / -1; margin-top: 82px; padding-top: 24px; border-top: 1px solid var(--c-footer-line); font-size: 13px; line-height: 15px; color: var(--c-on-dark-muted); }
+.snowEdge { display: block; width: 100%; height: 64px; background: var(--c-page); }
+.treeline { position: relative; height: 112px; background: var(--c-page); overflow: hidden; }
+.treeline svg, .treeline img { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+@media (max-width: 1023px) {
+}
+/* mobile 12 Footer — 390×680: logo (24, 20) 53×80, rows every 28 px, policies 12 px, © at y 648, no rule */
+@media (max-width: 1023px) {
+  .footerInner { grid-template-columns: 1fr; padding: 20px 20px 19px; }
+  .footerBrand img { width: 53px; height: 80px; margin-left: 4px; }
+  .footerWord { margin-top: 14px; font-size: 18px; line-height: 20px; letter-spacing: 3px; }
+  .footerTag { margin-top: 11px; font-size: 13px; line-height: 15px; }
+  .footerHead { margin: 38px 0 15px; }
+  .footerList { gap: 12px; }
+  nav + nav .footerHead { margin: 30px 0 17px; }
+  nav + nav .footerList { gap: 15px; font-size: 12px; line-height: 13px; }
+  .footerBottom { margin-top: 81px; padding-top: 0; border-top: 0; font-size: 12px; line-height: 13px; }
+}
+
+/* ===== Page title — Figma "Desktop / Page Title" 1440×380 ===== */
+.pageTitle { position: relative; background: var(--c-hero-bg); color: var(--c-hero-text); overflow: hidden; }
+.pageTitleInner { position: relative; z-index: 1; max-width: var(--frame); margin: 0 auto; padding: 108px var(--gutter) 0; min-height: 380px; }
+.pageTitleBg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pageTitleTitle { margin-top: 9px; font-size: 56px; line-height: 72px; white-space: pre-line; }
+.pageTitleText { margin-top: 24px; font-size: 16px; color: var(--c-muted); white-space: pre-line; }
+[data-theme='christmas'] .pageTitleText { color: #f2dc9b; }
+.pageTitleMeta { position: absolute; left: var(--gutter); top: 262px; font-size: 16px; line-height: 18px; color: var(--c-muted); } /* Figma 41 / 60: meta line at y 256–264 of the 380 band */
+@media (max-width: 1023px) { .pageTitleMeta { top: 173px; font-size: 14px; } .pageTitleInner { min-height: 320px; padding-top: 80px; } .pageTitleTitle { font-size: 40px; line-height: 48px; } }
+
+/* ===== Mobile menu / search ===== */
+.mmHead { display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 20px; border-bottom: 1px solid var(--c-line); }
+.mmBody { padding: 24px 20px; display: flex; flex-direction: column; gap: 22px; overflow: auto; }
+.mmLink { font-size: 20px; }
+.mmLang { display: flex; gap: 12px; font-size: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--c-line); }
+.mmLang button[aria-current='true'] { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.searchPanel { position: fixed; left: 0; right: 0; top: 0; z-index: 90; background: #fff; padding: 32px var(--gutter) 40px; animation: drop .25s var(--ease); }
+@keyframes drop { from { transform: translateY(-20px); opacity: 0; } }
+.searchRow { max-width: var(--content); margin: 0 auto; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--c-text); padding-bottom: 14px; }
+.searchRow input { flex: 1; border: 0; outline: none; font-size: 26px; background: none; }
+.searchResults { max-width: var(--content); margin: 32px auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+@media (max-width: 800px) { .searchResults { grid-template-columns: repeat(2, 1fr); } .searchRow input { font-size: 20px; } }
+
+/* Christmas footer treeline band (desktop 1440×240 crop; mobile 390×218 with transparent tree tips overlapping the previous section by 38 px) */
+.treeline { display: block; width: 100%; height: auto; }
+@media (max-width: 767px) { .treeline { margin-top: -38px; position: relative; z-index: 1; } }

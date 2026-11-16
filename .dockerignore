@@ -1,0 +1,7 @@
+node_modules
+dist
+tools/preview/dist
+tools/preview/shots
+**/node_modules
+**/.env
+.git

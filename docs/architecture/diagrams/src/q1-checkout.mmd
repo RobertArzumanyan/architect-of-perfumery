@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor C as Customer (42 Checkout)
+  participant API as Express API
+  participant DB as PostgreSQL
+  participant PSP as Idram / Bank gateway
+  C->>API: POST /checkout/quote (paid lines only)
+  API->>DB: read prices, promotion, stock (no locks)
+  API-->>C: quote + free gift lines + pricingHash
+  C->>API: POST /checkout/orders (Idempotency-Key, pricingHash, delivery, payment method)
+  rect rgba(200,200,200,0.15)
+  note over API,DB: T3: one transaction
+  API->>DB: idempotency key: new? (else return the existing order)
+  API->>DB: lock promo code, hold gift cards (conditional)
+  API->>DB: lock and reserve inventory, paid + gifts, ascending variant_id
+  API->>DB: computeCart again on the locked rows, compare pricingHash
+  alt hash differs / out of stock / promo ended
+    API->>DB: ROLLBACK (nothing held)
+    API-->>C: 409 PRICING_CHANGED or OUT_OF_STOCK + new quote
+  else ok
+    API->>DB: insert order, items (gift lines), reservations, movements, history, outbox, payment(created)
+    API->>DB: COMMIT
+  end
+  end
+  alt COD or gift_card_only
+    API-->>C: 43 Payment success (order received)
+  else Card / Idram
+    API->>PSP: create payment (outside the transaction)
+    API->>DB: payment → pending (conditional)
+    API-->>C: redirect to the hosted payment page
+    C->>PSP: pays on the provider page (card data never reaches us)
+    PSP-->>API: callback (see Q.3)
+    PSP-->>C: return URL → 43 / 44 (polls status until final)
+  end

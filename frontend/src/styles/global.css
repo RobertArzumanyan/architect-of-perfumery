@@ -1,0 +1,62 @@
+@import './tokens.css';
+
+/* Noto Sans Armenian + Noto Serif Armenian variable fonts (Google Fonts, SIL OFL 1.1 — see assets/fonts/*-OFL.txt),
+   bundled locally: axes wght 100–900, wdth 62.5–100. Both cover Latin + Armenian (the Figma Design System labels name them). */
+@font-face {
+  font-family: 'Noto Sans Armenian';
+  src: url('../assets/fonts/NotoSansArmenian-Variable.woff') format('woff');
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Serif Armenian';
+  src: url('../assets/fonts/NotoSerifArmenian-Variable.woff') format('woff');
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--c-page);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-variation-settings: var(--font-variation);
+  font-size: var(--fs-14);
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;        /* long Armenian words never overflow */
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; font-variation-settings: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; padding: 0; font-weight: 400; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 1px solid var(--c-primary); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Shared typographic roles (sizes measured in Figma) */
+.eyebrow { font-weight: 500; font-size: var(--fs-12); letter-spacing: 2px; color: var(--c-accent); text-transform: uppercase; }
+.display { font-size: var(--fs-56); line-height: 72px; white-space: pre-line; }
+.h2 { font-size: var(--fs-44); line-height: 1.2; white-space: pre-line; }
+.h3 { font-size: var(--fs-32); line-height: 1.2; }
+.lead { font-size: var(--fs-18); line-height: 1.55; color: var(--c-muted); white-space: pre-line; }
+.body { font-size: var(--fs-16); line-height: 1.6; color: var(--c-muted); white-space: pre-line; }
+.muted { color: var(--c-muted); }
+.container { width: 100%; max-width: var(--frame); margin: 0 auto; padding: 0 var(--gutter); }
+
+@media (max-width: 1023px) {
+  .display { font-size: 40px; line-height: 48px; }
+  .h2 { font-size: 32px; }
+  .h3 { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

@@ -1,0 +1,20 @@
+stateDiagram-v2
+  [*] --> pending_payment: T3 order created (card / Idram)
+  [*] --> received: T3 order created (COD / gift_card_only)
+  pending_payment --> received: paid (T5)
+  pending_payment --> cancelled: expired (T6)
+  pending_payment --> pending_payment: failed, retry
+  received --> confirmed: admin (COD: stock committed)
+  confirmed --> shipped: admin
+  received --> shipped: admin
+  shipped --> delivered: admin
+  received --> cancelled: admin (release or restock per N)
+  confirmed --> cancelled: admin
+  delivered --> refunded: admin, D07
+  cancelled --> needs_attention: late "paid" and stock gone (D35)
+  needs_attention --> received: stock re-reserved
+  needs_attention --> refunded: admin refund
+  note right of confirmed
+    Status list = D08 (needs your approval).
+    Figma shows Received and Shipped.
+  end note

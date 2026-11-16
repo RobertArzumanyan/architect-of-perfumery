@@ -1,0 +1,51 @@
+/* CMS pages 10, 11, 14, 19, 20, 60–65 — built from the shared Figma blocks (title band, split photo/text, numbered steps, photo placeholders). */
+.band { padding: 100px 0; }
+.band.tint { background: var(--c-summary); }
+.band.dark { background: var(--c-primary); color: #fff; }
+[data-theme='christmas'] .band.dark { background: #0b2f26; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; }
+.split img, .ph { width: 100%; aspect-ratio: 600 / 640; object-fit: cover; }
+.ph { display: flex; align-items: center; justify-content: center; background: var(--c-summary); color: var(--c-muted); font-size: 12px; letter-spacing: 1px; text-align: center; padding: 20px; }
+.tint .ph { background: var(--c-sand); }
+.h2 { margin-top: 15px; font-size: 44px; line-height: 52px; white-space: pre-line; }
+.big { font-size: 34px; line-height: 52px; white-space: pre-line; max-width: 900px; }
+.text { margin-top: 26px; font-size: 16px; line-height: 26px; color: var(--c-muted); white-space: pre-line; max-width: 560px; }
+.dark .text { color: var(--c-sand); }
+.link { display: inline-block; margin-top: 32px; font-weight: 500; font-size: 14px; letter-spacing: .5px; color: var(--c-primary); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 48px; }
+.step { border-top: 1px solid var(--c-input-border); padding-top: 20px; }
+.dark .step { border-color: #4c6658; }
+.step b { display: block; font-weight: 400; font-size: 13px; color: var(--c-accent); }
+.step h3 { margin-top: 14px; font-size: 20px; }
+.step p { margin-top: 10px; font-size: 14px; color: var(--c-muted); }
+.dark .step p { color: var(--c-sand); }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+.gallery .ph { aspect-ratio: 416 / 320; }
+.cta { text-align: center; }
+.policy { display: grid; grid-template-columns: minmax(0, 388fr) minmax(0, 720fr); padding-top: 36px; padding-bottom: 90px; }
+.toc { position: sticky; top: 120px; align-self: start; padding-top: 10px; }
+.toc p { font-weight: 500; font-size: 14px; line-height: 16px; }
+.toc ol { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+.toc a { font-size: 14px; line-height: 16px; color: var(--c-muted); }
+.toc a[aria-current], .toc a:hover { color: var(--c-primary); }
+.notice { height: 70px; padding: 15px 16px 0; background: #f7f5f0; font-size: 13px; line-height: 15px; color: #111; }
+.policyBody section { padding-top: 18px; }
+.policyBody section + section { padding-top: 24.5px; }
+.policy h2 { font-size: 26px; line-height: 29px; color: #111; scroll-margin-top: 120px; }
+.policy section p { margin-top: 11.5px; font-size: 15px; line-height: 24px; color: var(--c-muted); white-space: pre-line; }
+@media (max-width: 1023px) {
+  .band { padding: 56px 0; }
+  .split { grid-template-columns: 1fr; gap: 32px; }
+  .policy { grid-template-columns: minmax(0, 1fr); padding-bottom: 87.5px; }
+  .toc { display: none; } /* mobile Figma 60: no table of contents */
+  .notice { height: 70px; padding: 15px 16px 0; line-height: 21px; }
+  .policyBody section { padding-top: 22px; }
+  .policyBody section + section { padding-top: 28.5px; }
+  .policy h2 { font-size: 22px; line-height: 25px; }
+  .policy section p { margin-top: 6.5px; width: 200px; white-space: normal; }
+  .h2 { font-size: 30px; line-height: 36px; }
+  .big { font-size: 22px; line-height: 34px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .gallery { grid-template-columns: 1fr; }
+}
+.fullRow { grid-column: 1 / -1; }

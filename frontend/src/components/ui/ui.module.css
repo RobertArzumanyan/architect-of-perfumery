@@ -1,0 +1,98 @@
+/* Buttons — Figma 00-Design-System "Button / Primary | Secondary | Disabled | On dark": 52 px, Medium 14, ls 0.5 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 32px;
+  font-weight: 500; font-size: 14px; letter-spacing: 0.5px; border: 1px solid transparent; transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); white-space: nowrap; }
+.btn:disabled, .btn[aria-disabled='true'] { background: #e2dfd8; color: #8e8b83; border-color: #e2dfd8; cursor: not-allowed; }
+.primary { background: var(--c-primary); color: #fff; }
+.primary:hover:not(:disabled) { background: var(--c-primary-2); }
+.secondary { background: transparent; color: var(--c-primary); border-color: var(--c-primary); }
+.secondary:hover:not(:disabled) { background: var(--c-primary); color: #fff; }
+.onDark { background: #fff; color: var(--c-primary); border-color: #ddd8ce; }
+.checkout { background: var(--c-checkout-btn); color: var(--c-checkout-btn-text); }
+.checkout:hover:not(:disabled) { filter: brightness(1.12); }
+.gold { background: var(--c-gold, #d4af5f); color: #0b2f26; }
+.gold:hover:not(:disabled) { background: #f2dc9b; }
+.goldOutline { background: transparent; color: var(--c-champagne, #f2dc9b); border-color: var(--c-gold, #d4af5f); }
+.goldOutline:hover:not(:disabled) { background: rgba(212,175,95,.12); }
+.block { width: 100%; }
+.sm { height: 44px; padding: 0 24px; }
+.link { font-weight: 500; font-size: 13px; color: var(--c-cta-text); }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Inputs — 48 px, border #ddd8ce, focus primary, error #9c2b33 + 12 px message */
+.field { display: flex; flex-direction: column; gap: 8px; }
+.label { font-weight: 500; font-size: 13px; color: var(--c-text); }
+.input { height: 48px; padding: 0 14px; background: #fff; border: 1px solid var(--c-input-border, #ddd8ce); font-size: 14px; width: 100%; outline: none; transition: border-color .15s; }
+textarea.input { height: auto; min-height: 112px; padding: 14px; resize: vertical; }
+.input::placeholder { color: #a6a39b; }
+.input:focus { border-color: var(--c-primary); }
+.invalid .input, .input.invalid { border-color: var(--c-danger); }
+.error { font-size: 12px; color: var(--c-danger); }
+.selectWrap { position: relative; }
+.selectWrap .input { appearance: none; padding-right: 36px; cursor: pointer; }
+.selectIcon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--c-muted); pointer-events: none; }
+
+/* Checkbox 18 px / radio 17 px / toggle 40×22 */
+.check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
+.check input { position: absolute; opacity: 0; pointer-events: none; }
+.box { width: 18px; height: 18px; border: 1px solid #ddd8ce; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: #fff; flex: none; }
+.check input:checked + .box { background: var(--c-primary); border-color: var(--c-primary); }
+.check input:focus-visible + .box { outline: 1px solid var(--c-primary); outline-offset: 2px; }
+.radio { width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--c-primary); background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.check input:checked + .radio::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c-primary); }
+.toggle { width: 40px; height: 22px; border-radius: 11px; background: #d3d0c8; position: relative; transition: background .2s; flex: none; }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+.check input:checked + .toggle { background: var(--c-primary); }
+.check input:checked + .toggle::after { transform: translateX(18px); }
+
+/* Pills 34 px, 13 px */
+.pill { height: 34px; padding: 0 24px; border-radius: 17px; border: 1px solid #ddd8ce; background: #fff; font-size: 13px; color: var(--c-text); display: inline-flex; align-items: center; transition: all .15s; }
+.pill:hover { border-color: var(--c-primary); }
+.pillActive { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+[data-theme='christmas'] .pillActive { background: var(--c-gold); border-color: var(--c-gold); color: #0b2f26; }
+
+/* Status badges 24 px, Medium 11, 12 % tints */
+.badge { display: inline-flex; align-items: center; height: 24px; padding: 0 15px; border-radius: 12px; font-weight: 500; font-size: 11px; white-space: nowrap; }
+.success { background: var(--c-badge-success-bg); color: var(--c-success); }
+.warning { background: var(--c-badge-warning-bg); color: var(--c-warning); }
+.danger { background: var(--c-badge-danger-bg); color: var(--c-danger); }
+.neutral { background: var(--c-badge-muted-bg); color: var(--c-muted); }
+.placeholderBadge { background: rgba(169,120,42,.12); color: #a9782a; height: 20px; padding: 0 8px; font-size: 10px; font-weight: 500; letter-spacing: .5px; }
+
+/* Quantity stepper (Figma "Quantity" 130×52 / 130×40) */
+.qty { display: inline-flex; align-items: center; justify-content: space-between; width: 130px; height: 52px; border: 1px solid var(--c-input-border, #ddd8ce); background: #fff; }
+.qtySm { height: 40px; }
+.qtySm span { font-size: 15px; }
+.qty button { width: 44px; height: 100%; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text); }
+.qty button:disabled { color: #d3d0c8; cursor: not-allowed; }
+.qty span { font-size: 17px; min-width: 20px; text-align: center; }
+
+/* Drawer / modal */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); /* Figma Scrim #000 @ 45% */ z-index: 80; animation: fade .2s var(--ease); }
+.drawer { position: fixed; top: 0; bottom: 0; width: min(480px, 100vw); background: #fff; z-index: 90; display: flex; flex-direction: column; animation: slideIn .28s var(--ease); }
+.drawerRight { right: 0; }
+.drawerLeft { left: 0; animation-name: slideInLeft; }
+.modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; background: #fff; z-index: 90; padding: 24px; animation: fade .2s var(--ease); }
+.modalWide { width: min(1040px, calc(100vw - 32px)); padding: 0; }
+.modalHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modalTitle { font-size: 20px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slideIn { from { transform: translateX(100%); } }
+@keyframes slideInLeft { from { transform: translateX(-100%); } }
+
+/* Feedback */
+.spinner { width: 22px; height: 22px; border: 1.5px solid var(--c-line-strong); border-top-color: var(--c-primary); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.state { padding: 64px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; color: var(--c-muted); }
+.stateTitle { font-size: 22px; color: var(--c-text); }
+.alert { padding: 14px 16px; font-size: 14px; border-left: 2px solid currentColor; }
+.alertError { background: var(--c-badge-danger-bg); color: var(--c-danger); }
+.alertInfo { background: var(--c-badge-success-bg); color: var(--c-success); }
+.alertWarn { background: var(--c-badge-warning-bg); color: var(--c-warning); }
+.skeleton { background: linear-gradient(90deg, #efede7 25%, #f6f4ef 50%, #efede7 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Pagination "‹ 1 2 3 ›" */
+.pagination { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.pagination button { min-width: 20px; color: var(--c-muted); }
+.pagination button[aria-current='page'] { color: var(--c-text); font-weight: 500; }
+.pagination button:disabled { opacity: .35; cursor: default; }

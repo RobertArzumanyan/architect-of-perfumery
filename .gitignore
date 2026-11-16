@@ -1,0 +1,9 @@
+node_modules/
+.env
+uploads/
+dist/
+coverage/
+.sync/
+*.log
+tools/preview/dist/
+tools/preview/shots/

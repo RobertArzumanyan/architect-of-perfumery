@@ -1,0 +1,64 @@
+/*
+ * Homepage — Figma 01-Home (Regular + Christmas), reproduced on fixed design canvases:
+ * ≥1024 px: the 1440 desktop frame, <1024 px: the 390 mobile frame. Each canvas is zoomed to the viewport
+ * (--dz, set by useDesignZoom) so every Figma coordinate holds at any width. Positions/sizes come from the
+ * Figma layers via CSS variables (--dx/--dy… desktop, --mx/--my… mobile) set by the `at()` helper.
+ */
+.home { --dz: 1; }
+.section { position: relative; overflow: hidden; background: var(--bg, #fff); }
+.canvas { position: relative; width: 1440px; height: var(--dh-c); margin: 0 auto; zoom: var(--dz); }
+.abs { position: absolute; left: var(--dx, auto); top: var(--dy, auto); width: var(--dw, auto); height: var(--dh, auto); }
+.tx { font-size: var(--dfs); line-height: var(--dlh); white-space: pre-line; }
+.center { left: 0 !important; right: 0; margin-left: auto; margin-right: auto; text-align: center; }
+.hideD { display: none !important; }
+.plate { position: absolute; left: 0; top: var(--plate-top, 0); width: 100%; display: block; pointer-events: none; }
+.plate img { width: 100%; height: auto; display: block; }
+.cover { object-fit: cover; display: block; }
+.contain { object-fit: contain; display: block; }
+
+.eyebrow { font-weight: 500; font-size: 12px; line-height: 13px; letter-spacing: 2px; white-space: nowrap; }
+.link { font-weight: 500; font-size: 14px; line-height: 16px; letter-spacing: .5px; white-space: nowrap; }
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 500; font-size: 14px; letter-spacing: 1px; transition: filter .2s; }
+.btn:hover { filter: brightness(1.12); }
+.btnGreen { background: #1f3d2f; color: #fff; }
+.btnGold { background: #d4af5f; color: #0b2f26; }
+.btnGoldOutline { border: 1px solid #d4af5f; color: #fff; }
+
+.cInk { color: #111; } .cMuted { color: #6f6f6a; } .cWhite { color: #fff; } .cAccent { color: #b08d62; } .cGreen { color: #1f3d2f; }
+.cSand { color: #e4d7c3; } .cGold { color: #d4af5f; } .cChampagne { color: #f2dc9b; } .cCream { color: #ead9b0; } .cWine { color: #6e1423; } .cEmerald { color: #0f4c3a; }
+.colName:hover, .cardTitle:hover { text-decoration: underline; text-underline-offset: 4px; }
+.shelf { background: #b08d62; }
+.placeholderLabel { font-size: 12px; line-height: 13px; letter-spacing: 1px; text-align: center; }
+.rule { border: 0; border-top: 1px solid var(--rule, #4c6658); margin: 0; }
+.panel { background: var(--panel, #fff); }
+.cardLabel { font-size: 13px; line-height: 15px; letter-spacing: 2px; text-align: center; color: #fff; }
+.gcBrand { font-size: 16px; line-height: 18px; letter-spacing: 3px; }
+.gcName { font-size: 11px; line-height: 12px; letter-spacing: 2px; }
+.gcAmount { font-size: 18px; line-height: 20px; text-align: right; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 306px); column-gap: 24px; }
+
+@media (max-width: 1023px) {
+  .canvas { width: 390px; height: var(--mh-c); }
+  .abs { left: var(--mx, auto); top: var(--my, auto); width: var(--mw, auto); height: var(--mh, auto); }
+  .tx { font-size: var(--mfs); line-height: var(--mlh); }
+  .hideD { display: revert !important; }
+  .hideM { display: none !important; }
+  .plate { top: var(--plate-top-m, 0); }
+  .gcBrand { font-size: 14px; line-height: 16px; }
+  .gcName { font-size: 10px; line-height: 11px; }
+  .cardLabel { font-size: 11px; line-height: 12px; }
+  .mcGold { color: #d4af5f; } .mcAccent { color: #b08d62; }
+  .grid4 { grid-template-columns: repeat(2, 167px); column-gap: 16px; row-gap: 48px; }
+}
+.btnWhite { background: #fff; color: #1f3d2f; letter-spacing: .5px; }
+.phLabel { font-weight: 500; font-size: 11px; line-height: 12px; letter-spacing: .5px; color: #6f6f6a; text-align: center; }
+.cGreenDark { color: #1f3d2f; }
+/* Figma form controls on canvas pages (label 13 Medium, input 48 px, border #ddd8ce) */
+.fLabel { font-weight: 500; font-size: 13px; line-height: 15px; color: #111; }
+.fInput { box-sizing: border-box; border: 1px solid #ddd8ce; background: #fff; padding: 0 14px; font-size: 14px; color: #111; outline: none; border-radius: 0; font-family: inherit; }
+.fInput::placeholder { color: #a6a39b; }
+.fInput:focus { border-color: #1f3d2f; }
+textarea.fInput { padding-top: 15px; resize: none; }
+.fInput[aria-invalid='true'] { border-color: #9c2b33; }
+.fError { font-size: 12px; line-height: 13px; color: #9c2b33; }

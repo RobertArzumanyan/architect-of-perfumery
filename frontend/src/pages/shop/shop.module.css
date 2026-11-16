@@ -1,0 +1,52 @@
+/* 12 Shop — toolbar at y 504, banner 574, sidebar 250 (x 72) + grid of 3×323 from x 352 (Figma). */
+.wrap { padding-top: 36px; padding-bottom: 80px; }
+.toolbar { display: flex; align-items: center; gap: 30px; }
+.search { position: relative; width: 340px; }
+.search input { width: 100%; height: 44px; padding: 0 14px 0 44px; border: 1px solid var(--c-input-border); background: #fff; font-size: 14px; outline: none; }
+.search input::placeholder { color: #a6a39b; }
+.search input:focus { border-color: var(--c-primary); }
+.search svg { position: absolute; left: 16px; top: 13px; width: 17px; height: 17px; color: var(--c-muted); }
+.pills { display: flex; gap: 8px; }
+.sort { margin-left: auto; width: 230px; }
+.sort select { height: 44px; font-size: 13px; }
+.banner { margin-top: 26px; }
+.body { display: grid; grid-template-columns: 250px 1fr; column-gap: 30px; margin-top: 24px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 19px; }
+.meta { margin-bottom: 16px; color: var(--c-muted); font-size: 13px; }
+.filterBtn { display: none; }
+
+/* Filter panel (sidebar and 30 Filter drawer) */
+.group { padding: 0 0 16px; border-bottom: 1px solid var(--c-input-border); }
+.group + .group { padding-top: 16px; }
+.groupHead { display: flex; justify-content: space-between; align-items: center; width: 100%; font-weight: 500; font-size: 14px; line-height: 16px; }
+.groupHead svg { width: 10px; height: 10px; transition: transform .2s; }
+.closed .groupHead svg { transform: rotate(-90deg); }
+.options { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.closed .options { display: none; }
+.opt { display: flex; align-items: center; gap: 13px; font-size: 14px; line-height: 16px; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tick { width: 15px; height: 15px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: transparent; border: 1px solid #ddd8ce; background: #fff; }
+.tick svg { width: 11px; height: 8px; }
+.opt input:checked + .tick { color: #fff; background: var(--c-primary); border-color: var(--c-primary); }
+[data-theme='christmas'] .opt input:checked + .tick { background: #6e1423; border-color: #6e1423; }
+.opt input:focus-visible + .tick { outline: 1px solid var(--c-primary); outline-offset: 2px; }
+.range { position: relative; height: 22px; margin-top: 18px; }
+.range input { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 22px; appearance: none; background: none; pointer-events: none; }
+.range input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--c-primary); cursor: pointer; }
+.range input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--c-primary); cursor: pointer; }
+.track { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--c-input-border); }
+.fill { position: absolute; top: 10px; height: 2px; background: var(--c-primary); }
+.priceLabel { margin-top: 6px; font-size: 12px; line-height: 13px; color: var(--c-muted); }
+.drawerBody { padding: 22px 24px; overflow-y: auto; flex: 1; }
+.drawerFoot { display: flex; gap: 12px; padding: 16px 24px 24px; border-top: 1px solid var(--c-input-border); }
+.drawerFoot > * { flex: 1; }
+
+@media (max-width: 1023px) {
+  .toolbar { flex-wrap: wrap; gap: 12px; }
+  .search { width: 100%; }
+  .sort { width: auto; flex: 1; margin-left: 0; }
+  .filterBtn { display: inline-flex; }
+  .body { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 32px; }
+}

@@ -1,0 +1,145 @@
+/**
+ * 42 Checkout. The client never computes money: it renders the server quote and sends back its pricingHash;
+ * the server re-prices inside the order transaction (409 PRICING_CHANGED → refreshed quote shown).
+ * Card data is never entered here — "Bank card" hands off to the bank's hosted page (Phase 2 §I.2, D24).
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { z } from 'zod';
+import s from './checkout.module.css';
+import Seo from '../../components/layout/Seo';
+import OrderSummary from '../../components/cart/OrderSummary';
+import { Button, Input, Radio, Checkbox, Alert, LoadingState, EmptyState } from '../../components/ui';
+import { useForm, useUserPrefill } from '../../hooks/useForm';
+import { useApi, setCache } from '../../hooks/useApi';
+import { checkoutApi } from '../../services/endpoints';
+import { newIdempotencyKey, ApiError } from '../../services/http';
+import { useCart } from '../../store/CartContext';
+import { useAuth } from '../../store/AuthContext';
+import { useTheme } from '../../store/ThemeContext';
+import { useI18n } from '../../i18n';
+import { formatAmd } from '../../utils/format';
+
+const req = (max) => z.string().trim().min(1, 'validation.required').max(max);
+const schema = (needsAddress, guest) => z.object({
+  firstName: req(100), lastName: req(100),
+  phone: z.string().trim().min(5, 'validation.phone').max(40),
+  email: guest ? z.string().trim().email('validation.email') : z.string().optional(),
+  addressLine: needsAddress ? z.string().trim().min(3, 'validation.required').max(300) : z.string().optional(),
+  city: needsAddress ? req(100) : z.string().optional(),
+});
+
+/** Sends the browser to the payment provider (redirect or auto-submitted form post). */
+function followPaymentAction(action) {
+  if (!action || action.type === 'none') return false;
+  if (action.type === 'redirect') { window.location.assign(action.url); return true; }
+  if (action.type === 'form_post') {
+    const form = document.createElement('form');
+    form.method = 'POST'; form.action = action.url;
+    Object.entries(action.fields || {}).forEach(([k, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; form.appendChild(i); });
+    document.body.appendChild(form); form.submit(); return true;
+  }
+  return false;
+}
+
+export default function Checkout() {
+  const { t, href } = useI18n();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { bootstrap } = useTheme();
+  const { cart: cartCtx, count, update, busy } = useCart();
+  const methods = (bootstrap && bootstrap.deliveryMethods) || [];
+  const ORDER = ['card', 'idram', 'cod']; // Figma 42 order: bank card, Idram, cash on delivery
+  const payments = ((bootstrap && bootstrap.paymentMethods) || []).slice().sort((a, b) => ORDER.indexOf(a.method) - ORDER.indexOf(b.method));
+  const [deliveryId, setDeliveryId] = useState(null);
+  const delivery = methods.find((m) => m.id === deliveryId) || methods[0];
+  const { data: quote, refetch } = useApi(`cart:quote:${delivery ? delivery.id : ''}`, () => checkoutApi.quote(delivery && delivery.id), { staleMs: 0 });
+  const firstAvailable = payments.find((p) => p.available);
+  const [payment, setPayment] = useState(null);
+  const pay = payment || (firstAvailable && firstAvailable.method);
+  const [error, setError] = useState(null);
+  const [placing, setPlacing] = useState(false);
+  const idemKey = useRef(newIdempotencyKey()); // one key per checkout attempt: double clicks / retries cannot create two orders
+  const needsAddress = !delivery || delivery.requires_address;
+  const guest = !user;
+  const form = useForm(useMemo(() => schema(needsAddress, guest), [needsAddress, guest]), {
+    firstName: user?.firstName || '', lastName: user?.lastName || '', phone: user?.phone || '', email: '', addressLine: '', city: '',
+  });
+  useUserPrefill(form, user, { email: false });
+  useEffect(() => { if (quote) setCache('cart', quote); }, [quote]);
+  const cart = quote || cartCtx;
+
+  if (!cart) return <LoadingState />;
+  if (count === 0) return <div className="container" style={{ padding: '120px 0' }}><EmptyState title={t('cart.empty')} action={<Button to={href('/shop')}>{t('cart.continue')}</Button>} /></div>;
+
+  const allWrapped = cart.lines.length > 0 && cart.lines.every((l) => l.giftWrapOptionId);
+  const wrapOption = bootstrap && bootstrap.giftWrapOptions.find((w) => w.key === 'standard');
+  const toggleWrap = async (on) => { for (const l of cart.lines) await update(l.itemId, l.quantity, on && wrapOption ? wrapOption.id : null); refetch(); };
+
+  const submit = form.handleSubmit(async (v) => {
+    setError(null); setPlacing(true);
+    try {
+      const body = {
+        pricingHash: cart.pricingHash, paymentMethod: pay, deliveryMethodId: delivery && delivery.id,
+        email: guest ? v.email : user.email, phone: v.phone,
+        address: needsAddress ? { firstName: v.firstName, lastName: v.lastName, phone: v.phone, city: v.city, addressLine: v.addressLine } : undefined,
+      };
+      const r = await checkoutApi.placeOrder(body, idemKey.current);
+      const num = r.order.number.replace('#', '');
+      // Guests come back from the payment page without ?email=; remember it for the 43/44 status lookup.
+      if (guest) { try { sessionStorage.setItem(`aop_order_email:${num}`, body.email); } catch { /* storage unavailable */ } }
+      if (followPaymentAction(r.paymentAction)) return;
+      navigate(href(`/checkout/success/${num}${guest ? `?email=${encodeURIComponent(body.email)}` : ''}`));
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'PRICING_CHANGED') { setError(t('checkout.pricingChanged')); idemKey.current = newIdempotencyKey(); refetch(); }
+      else if (!form.applyServerErrors(e)) setError(e.message || t('common.error'));
+    } finally { setPlacing(false); }
+  });
+
+  const total = cart.totals.total;
+  return (
+    <>
+      <Seo title={t('checkout.title')} />
+      <div className={`container ${s.layout} ${s.layoutCo}`}>
+        <form className={s.co} onSubmit={submit} noValidate>
+          <h1 className={s.coTitle}>{t('checkout.title')}</h1>
+          <ol className={s.steps} aria-label={t('checkout.stepsLabel')}>
+            <li aria-current="step">{t('checkout.step1')}</li><li>{t('checkout.step2')}</li><li>{t('checkout.step3')}</li>
+          </ol>
+          <section className={s.block}>
+            <p className="eyebrow">{t('checkout.deliveryDetails')}</p>
+            <div className={s.fields}>
+              <Input label={t('form.firstName')} autoComplete="given-name" {...form.bind('firstName')} />
+              <Input label={t('form.lastName')} autoComplete="family-name" {...form.bind('lastName')} />
+              <Input className={s.full} label={t('form.phone')} type="tel" autoComplete="tel" {...form.bind('phone')} />
+              {guest && <Input className={s.full} label={t('checkout.emailGuest')} type="email" autoComplete="email" {...form.bind('email')} />}
+              {needsAddress && <Input className={s.full} label={t('form.address')} autoComplete="street-address" {...form.bind('addressLine')} />}
+              {needsAddress && <Input className={s.full} label={t('form.city')} autoComplete="address-level2" {...form.bind('city')} />}
+            </div>
+            <div className={s.radios} role="radiogroup">
+              {methods.map((m) => <Radio key={m.id} name="delivery" value={m.id} checked={delivery && m.id === delivery.id} onChange={setDeliveryId} label={`${m.name}${m.price_amd ? ` · ${formatAmd(m.price_amd)}` : ''}`} />)}
+            </div>
+          </section>
+          <section className={s.block}>
+            <p className="eyebrow">{t('checkout.paymentMethod')}</p>
+            <div className={s.payList} role="radiogroup">
+              {total > 0 && payments.map((p) => (
+                <div key={p.method} className={s.pay} data-checked={pay === p.method} data-disabled={!p.available}>
+                  <Radio name="payment" value={p.method} checked={pay === p.method} disabled={!p.available} onChange={setPayment} label={t(`checkout.${p.method}`)} />
+                  {!p.available && <small>{t('checkout.notConfigured')}</small>}
+                </div>
+              ))}
+            </div>
+            {pay === 'card' && <p className={s.note}>{t('checkout.cardSecureNote')}</p>}
+            {wrapOption && <div className={s.wrapRow}><Checkbox checked={allWrapped} disabled={busy} onChange={toggleWrap} label={`${t('checkout.giftWrap')} (+${formatAmd(wrapOption.price_amd)})`} /></div>}
+          </section>
+          {error && <div style={{ marginTop: 20 }}><Alert>{error}</Alert></div>}
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+        </form>
+        <OrderSummary cart={cart} variant="checkout" cta={
+          <Button variant="checkout" block loading={placing} disabled={busy || (total > 0 && !pay)} onClick={submit}>{t(pay === 'cod' || total === 0 ? 'checkout.placeOrder' : 'checkout.pay')}</Button>
+        } />
+      </div>
+    </>
+  );
+}

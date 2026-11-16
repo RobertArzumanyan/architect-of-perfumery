@@ -1,0 +1,17 @@
+flowchart TD
+  A[Paid lines from the client<br/>gift flags and prices ignored] --> B[Load prices, active flags, stock from DB]
+  B --> C{Active campaign now?}
+  C -- no --> Z[Totals without gifts]
+  C -- yes --> D[Filter eligible variants<br/>product / volume / collection / category minus exclusions]
+  D --> E[Expand to units, distinct mode keeps one per product, D03]
+  E --> F[Sort units: price DESC, variant_id ASC]
+  F --> G[groups = floor of units / buy_qty<br/>apply repeatable and max_free caps]
+  G --> H[For each group k: candidate list per rule, D02<br/>price ASC, variant_id ASC]
+  H --> I{First candidate with stock after<br/>paid demand and earlier gifts?}
+  I -- yes --> J[Gift line: original price, 100% discount, total 0<br/>promotion_id, group k]
+  I -- no, substitute --> H2[Try the next candidate] --> I
+  I -- no, no_gift --> K[Flag gift unavailable for group k, D05]
+  J --> L[Totals + progress + pricingHash]
+  K --> L
+  L --> M[GET /cart and quote: display]
+  L --> N[Order creation: recomputed on locked rows,<br/>hash must match, else 409]

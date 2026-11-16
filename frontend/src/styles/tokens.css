@@ -1,0 +1,111 @@
+/*
+ * Design tokens — values measured from the Figma file (00-Design-System + colour inventory of every screen).
+ * Both themes define the SAME variable names (Phase 2 §E.4); components never hard-code theme colours.
+ */
+:root,
+[data-theme='regular'] {
+  /* surfaces */
+  --c-page: #ffffff;          /* page background (Figma "Page bg"); cream #f7f5f0 is a section colour */
+  --c-surface: #ffffff;       /* cards, inputs, header */
+  --c-surface-alt: #f5f4ef;   /* subtle panels */
+  --c-tint: #eef3ef;          /* light green sections */
+  --c-sand: #e4d7c3;          /* beige blocks / gift card */
+  --c-header: #ffffff;
+  --c-footer: #1f3d2f;
+  /* text */
+  --c-text: #111111;
+  --c-muted: #6f6f6a;
+  --c-faint: #a09d95;
+  --c-on-dark: #ffffff;
+  --c-on-dark-muted: #e4d7c3;
+  /* brand */
+  --c-primary: #1f3d2f;       /* dark green: buttons, active nav */
+  --c-primary-2: #2e6b4f;     /* green accent, success */
+  --c-accent: #b08d62;        /* eyebrow labels */
+  --c-cta-text: #1f3d2f;      /* "Add" links on cards */
+  --c-nav-active: #1f3d2f;
+  /* lines */
+  --c-line: #eceae4;
+  --c-line-strong: #d3d0c8;
+  --c-footer-line: #4c6658;
+  /* states */
+  --c-danger: #9c2b33;
+  --c-warning: #a9782a;
+  --c-success: #2e6b4f;
+  --c-badge-success-bg: rgba(46, 107, 79, 0.12);
+  --c-badge-warning-bg: rgba(169, 120, 42, 0.12);
+  --c-badge-danger-bg: rgba(156, 43, 51, 0.12);
+  --c-badge-muted-bg: rgba(111, 111, 106, 0.12);
+  /* product image boxes */
+  --c-card-image: #ffffff;
+  --c-card-image-alt: #ffffff;
+  --c-card-heart: #111111;
+  /* Commerce surfaces — Figma 33 cart drawer / 41 cart */
+  --c-checkout-btn: #1f3d2f; --c-checkout-btn-text: #ffffff;
+  --c-summary: #f7f5f0; --c-input-border: #ddd8ce; --c-thumb: #f7f5f0;
+  --c-banner-bg: #e4d7c3; --c-banner-title: #111111; --c-banner-text: #1f3d2f;
+  /* hero */
+  --c-hero-bg: #f7f5f0;
+  --c-hero-text: #111111;
+}
+
+[data-theme='christmas'] {
+  --c-page: #fbf6ea;
+  --c-surface: #ffffff;
+  --c-surface-alt: #f3e9d2;
+  --c-tint: #f3e9d2;
+  --c-sand: #ead9b0;
+  --c-header: #fbf6ea;
+  --c-footer: #0b2f26;
+  --c-text: #111111;
+  --c-muted: #6f6f6a;
+  --c-faint: #a09d95;
+  --c-on-dark: #ffffff;
+  --c-on-dark-muted: #f2dc9b;
+  --c-primary: #0f4c3a;       /* emerald */
+  --c-primary-2: #123f33;
+  --c-accent: #d4af5f;        /* gold */
+  --c-cta-text: #6e1423;      /* wine "Add" on Christmas cards */
+  --c-nav-active: #6e1423;
+  --c-wine: #6e1423;
+  --c-wine-dark: #4a0d18;
+  --c-gold: #d4af5f;
+  --c-champagne: #f2dc9b;
+  --c-emerald-dark: #0b2f26;
+  --c-line: #eceae4;
+  --c-line-strong: #e0d4b8;
+  --c-footer-line: #4c6658;
+  --c-card-image: #0f4c3a;
+  --c-card-image-alt: #6e1423;
+  --c-card-heart: #ffffff;
+  --c-checkout-btn: #6e1423; --c-checkout-btn-text: #fbf6ea;
+  --c-summary: #f3e9d2; --c-input-border: #e0d4b8; --c-thumb: #0f4c3a;
+  --c-banner-bg: #0b2f26; --c-banner-title: #ffffff; --c-banner-text: #ead9b0;
+  --c-hero-bg: #0b2f26;
+  --c-hero-text: #fbf6ea;
+}
+
+:root {
+  /* typography: Noto Sans Armenian for text, Noto Serif Armenian for display headings */
+  --font: 'Noto Sans Armenian', system-ui, sans-serif;
+  --font-serif: 'Noto Serif Armenian', Georgia, serif;
+  --font-variation: normal;
+  --fs-10: 10px; --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px; --fs-16: 16px;
+  --fs-18: 18px; --fs-20: 20px; --fs-22: 22px; --fs-26: 26px; --fs-28: 28px; --fs-32: 32px; --fs-40: 40px;
+  --fs-44: 44px; --fs-48: 48px; --fs-56: 56px; --fs-64: 64px;
+  /* layout: 1440 artboard, 72 px side margins, 1296 content width */
+  --frame: 1440px;
+  --gutter: 72px;
+  --content: 1296px;
+  --header-h: 88px;
+  --holiday-bar-h: 44px;
+  --radius: 0;            /* Figma uses square corners throughout */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 1023px) {
+  :root { --gutter: 32px; --header-h: 64px; --holiday-bar-h: 36px; }
+}
+@media (max-width: 600px) {
+  :root { --gutter: 20px; }
+}

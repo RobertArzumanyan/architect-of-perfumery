@@ -1,0 +1,23 @@
+flowchart TD
+  A[Provider callback arrives] --> B{Signature / checksum valid?}
+  B -- no --> B1[Store event as rejected, redacted<br/>400, alert] --> Z[End]
+  B -- yes --> C[Map to allow-listed fields<br/>mask card-like data, hash raw body<br/>discard raw body]
+  C --> D[INSERT payment_events<br/>ON CONFLICT provider, event_id DO NOTHING]
+  D -- duplicate --> D1[200 OK, no change] --> Z
+  D -- new --> E{Amount and currency<br/>match the payment?}
+  E -- no --> E1[Event rejected<br/>order needs_attention, alert] --> Z
+  E -- yes --> F{Outcome}
+  F -- paid --> G[UPDATE payments SET paid<br/>WHERE status IN created, pending]
+  G -- 0 rows --> D1
+  G -- 1 row --> H{Order still pending_payment<br/>and hold valid?}
+  H -- yes --> I[Commit reservations, paid + gift<br/>capture gift-card holds<br/>promo redemption used<br/>issue purchased gift cards, idempotent<br/>order received + history + outbox]
+  H -- no, hold expired --> J{Re-reserve stock<br/>atomically possible?}
+  J -- yes --> I
+  J -- no --> K[Order needs_attention<br/>admin alert, refund per D07 / D35]
+  F -- failed / cancelled --> L[UPDATE payments<br/>WHERE status IN created, pending]
+  L -- 0 rows --> D1
+  L -- 1 row --> M[Keep the hold until TTL for a retry<br/>or release now per D31]
+  I --> N[200 OK]
+  K --> N
+  M --> N
+  N --> Z

@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  actor C as Customer (15-17 Calendar)
+  participant API as Express API
+  participant DB as PostgreSQL
+  C->>API: GET /booking/availability?month=2026-12
+  API->>DB: upsert missing slots from the rules (ON CONFLICT DO NOTHING)
+  API-->>C: days: free / busy / unavailable (capacity - booked)
+  C->>API: GET /booking/slots?date=… → pick a time and participants
+  C->>API: POST /bookings (Idempotency-Key, slot, participants, contact)
+  rect rgba(200,200,200,0.15)
+  note over API,DB: T8: one transaction
+  API->>DB: UPDATE booking_slots SET booked = booked + n<br/>WHERE id = slot AND NOT is_blocked AND booked + n <= capacity
+  alt 0 rows
+    API->>DB: ROLLBACK
+    API-->>C: 409 SLOT_FULL (refresh the slots)
+  else 1 row
+    API->>DB: INSERT bookings (confirmed, or held if prepaid per D13)
+    API->>DB: INSERT email_outbox (confirmation, reminder)
+    API->>DB: COMMIT
+    API-->>C: 18 Confirmation + .ics "Add to calendar"
+  end
+  end
+  note over DB: CHECK (booked <= capacity) is the last-line guard

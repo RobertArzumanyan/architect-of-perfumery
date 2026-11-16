@@ -1,0 +1,16 @@
+sequenceDiagram
+  autonumber
+  actor A as Admin (top bar toggle / A7 Settings)
+  participant API as Express API (any instance)
+  participant DB as PostgreSQL
+  participant I2 as Other API instances
+  actor V as Any visitor
+  A->>API: PUT /admin/settings/christmas-mode {enabled: true}
+  API->>API: requirePermission theme.toggle
+  API->>DB: T10: UPDATE site_settings SET christmas_mode, theme_version + 1<br/>+ audit_log, NOTIFY theme_changed
+  DB-->>I2: NOTIFY delivered on commit → refresh in-memory cache
+  V->>API: GET any page (new visit, refresh, other device)
+  API-->>V: index.html with data-theme = christmas injected (no flash)
+  V->>API: open tab: GET /public/theme on focus, route change, every 60 s
+  API-->>V: theme_version changed → swap tokens, assets, ThemeSlot decorations in place
+  note over V: Cart, session, language unchanged. Business logic never reads the theme.

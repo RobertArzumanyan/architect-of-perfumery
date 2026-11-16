@@ -1,0 +1,2 @@
+ALTER TABLE users DROP COLUMN IF EXISTS birth_date, DROP COLUMN IF EXISTS notify_email,
+  DROP COLUMN IF EXISTS notify_sms, DROP COLUMN IF EXISTS newsletter, DROP COLUMN IF EXISTS holiday_offers;

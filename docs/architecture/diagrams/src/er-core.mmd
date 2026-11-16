@@ -1,0 +1,24 @@
+erDiagram
+  users ||--o{ addresses : has
+  users ||--o| carts : owns
+  users ||--o{ orders : places
+  users ||--o| scent_passports : has
+  products ||--|{ product_variants : "volumes"
+  product_variants ||--|| inventory : "stock"
+  carts ||--o{ cart_items : contains
+  carts ||--o{ cart_gift_card_items : contains
+  cart_items }o--|| product_variants : of
+  orders ||--|{ order_items : contains
+  order_items }o--o| product_variants : "product line"
+  order_items ||--o| order_gift_card_lines : "gift-card line"
+  order_gift_card_lines ||--o| gift_cards : "issues (after payment)"
+  orders ||--o{ inventory_reservations : holds
+  inventory_reservations }o--|| product_variants : of
+  orders ||--o{ payments : "paid by"
+  payments ||--o{ payment_events : receives
+  gift_cards ||--o{ gift_card_transactions : ledger
+  orders ||--o{ gift_card_transactions : "applies"
+  promotions ||--o{ promotion_eligible_products : eligible
+  promotions ||--o{ order_items : "free gift lines"
+  booking_services ||--o{ booking_slots : offers
+  booking_slots ||--o{ bookings : "capacity-counted"

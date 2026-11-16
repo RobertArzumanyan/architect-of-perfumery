@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction LR
+  [*] --> held: T3 reserve / reserve_gift<br/>reserved += q
+  held --> committed: paid callback / COD confirmed / gift_card_only<br/>on_hand -= q, reserved -= q
+  held --> released: payment failed + TTL / hold expired / cancelled before commit<br/>reserved -= q
+  committed --> committed: cancelled or returned after commit<br/>admin records restock_return when goods come back (D06/D07)
+  released --> [*]
+  committed --> [*]
+  note right of held
+    Same lifecycle for paid and free gift units.
+    Gift rows: is_promo_gift = true, *_gift reasons.
+    Locks always taken in ascending variant_id.
+  end note

@@ -1,0 +1,11 @@
+.layout { display: grid; grid-template-columns: 1fr 520px; gap: 88px; padding-top: 60px; padding-bottom: 120px; align-items: start; }
+.preview { position: relative; aspect-ratio: 500 / 320; max-width: 600px; border: 1px solid var(--c-line); }
+.preview img { position: absolute; left: 50%; top: 20%; height: 40%; transform: translateX(-50%); }
+.preview b { position: absolute; left: 0; right: 0; top: 66%; text-align: center; font-weight: 400; font-size: 16px; letter-spacing: 3px; }
+.preview i { position: absolute; left: 0; right: 0; top: 74%; text-align: center; font-style: normal; font-size: 11px; letter-spacing: 2px; }
+.preview em { position: absolute; right: 24px; bottom: 20px; font-style: normal; font-size: 18px; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.label { font-weight: 500; font-size: 14px; margin-top: 8px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.fields { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
+@media (max-width: 1023px) { .layout { grid-template-columns: 1fr; gap: 32px; padding-top: 24px; } }
