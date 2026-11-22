@@ -135,7 +135,8 @@ export function ResourcePage({ title, path, columns, fields, createLabel, status
     <>
       <AdminHead title={title}>{canCreate && fields && <Button onClick={() => setEditing('new')}>{createLabel}</Button>}</AdminHead>
       <ListTools list={list} statuses={statuses} />
-      <ListBody list={list} columns={columns} onRowClick={canEdit && fields ? (r) => setEditing(r.id) : undefined} />
+      {/* always edit the current server version: drop any cached copy before opening (another admin — web or desktop — may have changed it) */}
+      <ListBody list={list} columns={columns} onRowClick={canEdit && fields ? (r) => { invalidate(`admin:entity:${detailPath || path}/${r.id}`); setEditing(r.id); } : undefined} />
       {editing && (editing === 'new' || initial) && (
         <EntityModal key={editing} open title={editing === 'new' ? createLabel : title} fields={fields} initial={initial}
           onClose={() => setEditing(null)}

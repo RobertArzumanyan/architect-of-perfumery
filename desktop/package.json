@@ -1,0 +1,54 @@
+{
+  "name": "aop-admin-desktop",
+  "productName": "Architect of Perfumery Admin",
+  "version": "1.0.0",
+  "description": "Windows desktop administration app for Architect of Perfumery (same Backend API, same Admin Panel UI).",
+  "author": "Architect of Perfumery",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main/main.js",
+  "aopDefaultServer": "",
+  "scripts": {
+    "build:renderer": "node scripts/build-renderer.mjs",
+    "dev": "node scripts/build-renderer.mjs && electron . --dev",
+    "start": "electron .",
+    "build": "node scripts/build-renderer.mjs",
+    "dist": "node scripts/build-renderer.mjs && electron-builder --win nsis portable --x64",
+    "dist:dir": "node scripts/build-renderer.mjs && electron-builder --win dir --x64",
+    "test": "node --test test/unit.test.js",
+    "icons": "node scripts/make-icons.cjs"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "am.architectofperfumery.admin",
+    "productName": "Architect of Perfumery Admin",
+    "copyright": "© Architect of Perfumery",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "build/icon.*", "package.json", "!**/*.map"],
+    "extraResources": [{ "from": "renderer", "to": "renderer", "filter": ["**/*", "!**/*.map"] }],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "artifactName": "ArchitectOfPerfumery-Admin-${version}-${arch}.${ext}",
+      "requestedExecutionLevel": "asInvoker",
+      "legalTrademarks": "Architect of Perfumery"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Architect of Perfumery Admin",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "ArchitectOfPerfumery-Admin-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": { "artifactName": "ArchitectOfPerfumery-Admin-Portable-${version}.${ext}" }
+  }
+}

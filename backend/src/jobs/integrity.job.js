@@ -20,9 +20,9 @@ const CHECKS = {
       LEFT JOIN gift_cards g ON g.purchase_order_item_id = oi.id
      WHERE oi.item_type = 'gift_card' AND o.payment_status = 'paid' AND g.id IS NULL`,
   booked_matches_bookings: `
-    SELECT s.id, s.booked, COALESCE(SUM(b.participants) FILTER (WHERE b.status IN ('held','confirmed')),0)::int AS active
+    SELECT s.id, s.booked, COALESCE(SUM(b.participants) FILTER (WHERE b.status IN ('pending','held','confirmed')),0)::int AS active
       FROM booking_slots s LEFT JOIN bookings b ON b.slot_id = s.id
-     GROUP BY s.id, s.booked HAVING s.booked <> COALESCE(SUM(b.participants) FILTER (WHERE b.status IN ('held','confirmed')),0)`,
+     GROUP BY s.id, s.booked HAVING s.booked <> COALESCE(SUM(b.participants) FILTER (WHERE b.status IN ('pending','held','confirmed')),0)`,
 };
 
 async function run() {

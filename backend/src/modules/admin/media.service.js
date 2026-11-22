@@ -28,9 +28,19 @@ async function storeImage(file, userId, { altEn, altHy } = {}) {
   const full = path.resolve(env.UPLOAD_DIR, name);
   await fs.mkdir(path.dirname(full), { recursive: true });
   await fs.writeFile(full, out.data);
-  return one(null, `INSERT INTO media (url, mime, width, height, alt_en, alt_hy, source, uploaded_by)
+  const row = await one(null, `INSERT INTO media (url, mime, width, height, alt_en, alt_hy, source, uploaded_by)
                     VALUES ($1,'image/webp',$2,$3,$4,$5,'upload',$6) RETURNING *`,
   [`/uploads/${name}`, out.info.width, out.info.height, altEn || null, altHy || null, userId]);
+  return { ...row, size_bytes: out.data.length };
 }
 
-module.exports = { storeImage };
+/** Removes an uploaded file (only /uploads/…, resolved inside UPLOAD_DIR). */
+async function removeFile(url) {
+  if (!/^\/uploads\/[A-Za-z0-9_\-/]+\.[a-z0-9]+$/.test(url)) return;
+  const root = path.resolve(env.UPLOAD_DIR);
+  const full = path.resolve(root, url.replace(/^\/uploads\//, ''));
+  if (!full.startsWith(root + path.sep)) return;
+  await fs.unlink(full);
+}
+
+module.exports = { storeImage, removeFile };

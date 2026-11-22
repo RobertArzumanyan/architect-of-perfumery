@@ -89,7 +89,9 @@ export default function Checkout() {
       // Guests come back from the payment page without ?email=; remember it for the 43/44 status lookup.
       if (guest) { try { sessionStorage.setItem(`aop_order_email:${num}`, body.email); } catch { /* storage unavailable */ } }
       if (followPaymentAction(r.paymentAction)) return;
-      navigate(href(`/checkout/success/${num}${guest ? `?email=${encodeURIComponent(body.email)}` : ''}`));
+      // card: the bank could not be reached (outcome unknown → pending) or refused to start (failed → retry page)
+      const page = r.paymentAction && r.paymentAction.type === 'pending' ? 'pending' : r.paymentAction && r.paymentAction.type === 'failed' ? 'failed' : 'success';
+      navigate(href(`/checkout/${page}/${num}${guest ? `?email=${encodeURIComponent(body.email)}` : ''}`));
     } catch (e) {
       if (e instanceof ApiError && e.code === 'PRICING_CHANGED') { setError(t('checkout.pricingChanged')); idemKey.current = newIdempotencyKey(); refetch(); }
       else if (!form.applyServerErrors(e)) setError(e.message || t('common.error'));

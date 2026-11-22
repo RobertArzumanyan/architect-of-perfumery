@@ -49,7 +49,7 @@
 .empty { padding: 48px; text-align: center; background: #fff; border: 1px solid var(--c-input-border); color: var(--c-muted); }
 .menuBtn { display: none; }
 @media (max-width: 1023px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .side { position: fixed; z-index: 60; left: 0; width: 260px; transform: translateX(-100%); transition: transform .25s; }
   .side[data-open='true'] { transform: none; }
   .menuBtn { display: inline-flex; }
@@ -59,3 +59,41 @@
   .tableWrap { overflow-x: auto; }
   .formGrid { grid-template-columns: 1fr; }
 }
+
+/* A1 Booking management (pending workflow, new-booking tracking) */
+button.kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+button.kpi:hover { border-color: var(--c-primary); }
+.kpi[data-active='true'] { border-color: var(--c-primary); box-shadow: inset 0 -3px 0 var(--c-primary); }
+.toolLabel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--c-muted); }
+.clearBtn { font-size: 12px; text-decoration: underline; color: var(--c-muted); }
+.newDot { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; background: var(--c-accent); color: #fff; font-size: 10px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+.rowActions { display: inline-flex; gap: 6px; white-space: nowrap; }
+.rowActions button { height: 30px; padding: 0 10px; border: 1px solid var(--c-input-border); background: #fff; font-size: 12px; transition: all .15s; }
+.rowActions button[data-kind='confirmed'] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.rowActions button:hover:not(:disabled) { border-color: var(--c-primary); }
+.rowActions button[data-kind='cancelled']:hover:not(:disabled) { border-color: var(--c-danger); color: var(--c-danger); }
+.rowActions button:disabled { opacity: .5; cursor: wait; }
+.muted { color: var(--c-muted); }
+.detailHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.detailHead h2 { margin: 4px 0 0; }
+.detailRef { font-size: 12px; letter-spacing: 1.5px; color: var(--c-accent); }
+.detailList { margin: 8px 0 0; }
+.detailList div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--c-line); font-size: 13px; }
+.detailList dt { color: var(--c-muted); } .detailList dd { margin: 0; overflow-wrap: anywhere; }
+.detailList a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 2px; }
+.history { margin-top: 12px; font-size: 12px; color: var(--c-muted); }
+.history h3 { font-size: 13px; color: var(--c-text); margin-bottom: 6px; }
+.history li + li { margin-top: 4px; }
+.confirmBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; padding: 12px; background: var(--c-badge-danger-bg); font-size: 13px; }
+.confirmBar > span { margin-right: auto; color: var(--c-danger); }
+.navBadge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--c-accent); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.toast { position: fixed; right: 24px; bottom: 24px; z-index: 100; width: min(360px, calc(100vw - 32px)); padding: 16px 18px; background: #fff; border: 1px solid var(--c-input-border); border-left: 3px solid var(--c-accent);
+  box-shadow: 0 24px 48px -24px rgba(0,0,0,.35); animation: toastIn .35s var(--ease); font-size: 13px; }
+.toast strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.toast div { display: flex; gap: 12px; margin-top: 10px; }
+.toast a, .toast button { font-size: 12px; text-decoration: underline; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 1023px) { .detailList div { grid-template-columns: 1fr; gap: 2px; } }
+.detailFoot { flex-wrap: wrap; }
+.detailFoot > * { flex: 1 1 auto; padding: 0 18px; }
+@media (max-width: 600px) { .head { flex-wrap: wrap; } .head .btn, .head > div > * { white-space: normal; } }

@@ -13,6 +13,20 @@ export function invalidate(prefix) {
   for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
   emit();
 }
+/**
+ * Stale-while-revalidate refresh of every cached key with the prefix: mounted queries reload in the background while
+ * still showing their current data (open forms and dialogs are not unmounted, unlike invalidate()); unmounted entries
+ * are only marked stale so they reload on next use. Used by the desktop app on reconnect / F5 / window focus.
+ */
+const active = new Map(); // key → Set of fetcher refs of mounted useApi() hooks
+export function revalidate(prefix = '') {
+  for (const [k, entry] of cache) if (k.startsWith(prefix)) entry.at = 0;
+  for (const [k, refs] of active) {
+    if (!k.startsWith(prefix) || !refs.size) continue;
+    const ref = refs.values().next().value;
+    load(k, () => ref.current()).catch(() => {});
+  }
+}
 export function setCache(key, data) { cache.set(key, { data, error: null, at: Date.now() }); emit(); }
 
 function load(key, fetcher) {
@@ -39,6 +53,12 @@ export function useApi(key, fetcher, { refetchOnFocus = false, staleMs = 30_000 
   // Fetch when the key changes or its cache entry disappears (invalidate). Not on every new snapshot:
   // with staleMs 0 that would refetch forever.
   const present = !!snap;
+  useEffect(() => {
+    if (!key) return undefined;
+    if (!active.has(key)) active.set(key, new Set());
+    active.get(key).add(fetcherRef);
+    return () => { const set = active.get(key); if (set) { set.delete(fetcherRef); if (!set.size) active.delete(key); } };
+  }, [key]);
   useEffect(() => {
     if (!key) return;
     const entry = cache.get(key);

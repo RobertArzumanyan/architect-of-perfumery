@@ -22,7 +22,7 @@ function createApp() {
   const app = express();
   app.disable('x-powered-by');
   require('./services/businessRules').warm(); // see businessRules.all()
-  if (env.TRUST_PROXY) app.set('trust proxy', 1);
+  if (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY); // number of proxy hops (nginx, TLS proxy)
 
   app.use(requestContext);
   app.use(pinoHttp({

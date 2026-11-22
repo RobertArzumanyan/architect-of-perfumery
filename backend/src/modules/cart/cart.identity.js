@@ -35,7 +35,7 @@ async function resolve(client, req, { create = false, lock = false } = {}) {
 function exposeToken(req, res, token) {
   if (!token) return;
   res.set('X-Cart-Token', token); // mobile clients persist this
-  if (req.get('x-client') !== 'mobile') {
+  if (req.get('x-client') !== 'mobile' && req.get('x-client') !== 'desktop') { // token clients use no cookies
     res.cookie(COOKIE, token, { httpOnly: true, secure: env.COOKIE_SECURE, sameSite: 'lax', path: '/', domain: env.COOKIE_DOMAIN, maxAge: 30 * 24 * 3600 * 1000 });
   }
 }

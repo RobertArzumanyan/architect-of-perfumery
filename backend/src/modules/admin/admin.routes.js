@@ -14,6 +14,9 @@ require('./people.admin').register(api);
 require('./commerce.admin').register(api);
 require('./operations.admin').register(api);
 require('./content.admin').register(api);
+// Registered before config.admin so its richer /media routes (search, folders, safe delete) take precedence.
+require('../site-editor/siteEditor.admin').register(api, { upload });
 require('./config.admin').register(api, { upload });
+require('./payments.admin').register(api);
 
 module.exports = api.router;

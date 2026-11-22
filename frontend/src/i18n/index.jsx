@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import en from './locales/en.json';
 import hy from './locales/hy.json';
 import { setRequestLocale } from '../services/http';
+import { useSiteContent } from '../cms/SiteContent';
 
 const DICTS = { en, hy };
 export const LOCALES = ['en', 'hy'];
@@ -37,12 +38,16 @@ export function I18nProvider({ theme = 'regular', children }) {
   setRequestLocale(locale);
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 
+  // Website-editor overrides (published for visitors, draft inside the editor preview) win over the built-in copy.
+  const content = useSiteContent();
   const t = useCallback((key, vars) => {
     const dict = DICTS[locale];
-    let s = (theme === 'christmas' && dict[`${key}@christmas`]) || dict[key] || DICTS.en[key] || key;
+    const def = (theme === 'christmas' && dict[`${key}@christmas`]) || dict[key] || DICTS.en[key] || key;
+    const o = content ? content.textOf(key) : undefined;
+    let s = o != null ? o : def;
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{{${k}}}`, String(v));
-    return s;
-  }, [locale, theme]);
+    return content ? content.decorate(key, s, def) : s;
+  }, [locale, theme, content]);
 
   /** Localised internal href: "/shop" → "/hy/shop" in Armenian. */
   const href = useCallback((path) => (locale === 'hy' ? `/hy${path === '/' ? '' : path}` : path), [locale]);

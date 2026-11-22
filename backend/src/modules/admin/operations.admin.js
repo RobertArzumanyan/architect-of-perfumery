@@ -18,32 +18,57 @@ function register(api) {
     await generator.generate(null, svc.id, `${req.query.month}-01`, new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10));
     res.json({ slots: await many(null, `SELECT s.id, s.starts_at, s.ends_at, s.capacity, s.booked, s.is_blocked,
         COALESCE(json_agg(json_build_object('ref', b.ref, 'name', b.first_name || ' ' || b.last_name, 'participants', b.participants, 'status', b.status)) FILTER (WHERE b.id IS NOT NULL), '[]') AS bookings
-      FROM booking_slots s LEFT JOIN bookings b ON b.slot_id = s.id AND b.status IN ('held','confirmed','completed')
+      FROM booking_slots s LEFT JOIN bookings b ON b.slot_id = s.id AND b.status IN ('pending','held','confirmed','completed')
      WHERE s.service_id = $1 AND to_char(s.starts_at AT TIME ZONE 'Asia/Yerevan','YYYY-MM') = $2 GROUP BY s.id ORDER BY s.starts_at`, [svc.id, req.query.month]) });
   });
-  api.get('/bookings', { summary: 'A1 Booking management list', auth: B, query: listQuery }, async (req, res) => {
+  const bookingList = listQuery.extend({
+    date_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    date_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    only_new: z.enum(['1', 'true']).optional(),
+    sort: z.enum(['created', 'visit', 'visit_asc']).default('created'),
+  });
+  const SORT = { created: 'b.created_at DESC', visit: 's.starts_at DESC', visit_asc: 's.starts_at ASC' };
+  /** Counters for the sidebar badge, the page header and the "new booking" toast (polled by the admin layout). */
+  api.get('/bookings/summary', { summary: 'A1 Pending / new booking counters + newest booking', auth: B }, async (_req, res) => {
+    const r = await one(null, `SELECT COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
+                                      COUNT(*) FILTER (WHERE admin_seen_at IS NULL)::int AS new,
+                                      COUNT(*) FILTER (WHERE status IN ('pending','confirmed') AND (SELECT starts_at FROM booking_slots WHERE id = slot_id) >= date_trunc('day', now() AT TIME ZONE 'Asia/Yerevan') AT TIME ZONE 'Asia/Yerevan'
+                                                       AND (SELECT starts_at FROM booking_slots WHERE id = slot_id) < (date_trunc('day', now() AT TIME ZONE 'Asia/Yerevan') + interval '1 day') AT TIME ZONE 'Asia/Yerevan')::int AS today,
+                                      MAX(id)::int AS latest_id
+                                 FROM bookings`);
+    const latest = r.latest_id ? await one(null, `SELECT b.id, b.ref, b.first_name, b.last_name, b.created_at, s.starts_at FROM bookings b
+                                                   JOIN booking_slots s ON s.id = b.slot_id WHERE b.id = $1`, [r.latest_id]) : null;
+    res.json({ pending: r.pending, new: r.new, today: r.today, latest });
+  });
+  api.get('/bookings', { summary: 'A1 Booking management list (search, status, visit-date range, new only)', auth: B, query: bookingList }, async (req, res) => {
     const params = []; const where = ['true'];
-    if (req.query.q) { params.push(`%${req.query.q}%`); where.push(`(b.ref ILIKE $${params.length} OR b.email ILIKE $${params.length} OR b.first_name || ' ' || b.last_name ILIKE $${params.length})`); }
-    if (req.query.status) { params.push(req.query.status); where.push(`b.status = $${params.length}`); }
+    const p = (v) => { params.push(v); return `$${params.length}`; };
+    if (req.query.q) { const x = p(`%${req.query.q}%`); where.push(`(b.ref ILIKE ${x} OR b.email ILIKE ${x} OR b.phone ILIKE ${x} OR b.first_name || ' ' || b.last_name ILIKE ${x})`); }
+    if (req.query.status) where.push(`b.status = ${p(req.query.status)}`);
+    if (req.query.date_from) where.push(`s.starts_at >= (${p(req.query.date_from)}::date)::timestamp AT TIME ZONE 'Asia/Yerevan'`);
+    if (req.query.date_to) where.push(`s.starts_at < ((${p(req.query.date_to)}::date + 1)::timestamp AT TIME ZONE 'Asia/Yerevan')`);
+    if (req.query.only_new) where.push('b.admin_seen_at IS NULL');
     const W = where.join(' AND ');
-    const total = await one(null, `SELECT COUNT(*)::int AS n FROM bookings b WHERE ${W}`, params);
-    params.push(req.query.page_size, offset(req.query));
-    res.json(page(await many(null, `SELECT b.id, b.ref, b.status, b.participants, b.first_name, b.last_name, b.phone, b.email, b.notes, s.starts_at, s.ends_at
-        FROM bookings b JOIN booking_slots s ON s.id = b.slot_id WHERE ${W} ORDER BY s.starts_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params), total.n, req.query));
+    const total = await one(null, `SELECT COUNT(*)::int AS n FROM bookings b JOIN booking_slots s ON s.id = b.slot_id WHERE ${W}`, params);
+    const lim = p(req.query.page_size); const off = p(offset(req.query));
+    const rows = await many(null, `SELECT b.id, b.ref, b.status, b.participants, b.first_name, b.last_name, b.phone, b.email, b.notes,
+        b.created_at, b.status_changed_at, (b.admin_seen_at IS NULL) AS is_new, s.starts_at, s.ends_at
+        FROM bookings b JOIN booking_slots s ON s.id = b.slot_id WHERE ${W} ORDER BY ${SORT[req.query.sort]}, b.id DESC LIMIT ${lim} OFFSET ${off}`, params);
+    res.json(page(rows, total.n, req.query));
   });
-  api.patch('/bookings/:id', { summary: 'Mark completed / no-show / cancel a booking', auth: B, params: idParam,
-    body: z.object({ status: z.enum(['completed', 'no_show', 'cancelled']) }) }, async (req, res) => {
-    const b = await one(null, 'SELECT ref, status FROM bookings WHERE id = $1', [req.params.id]);
-    if (!b) throw E.notFound('BOOKING_NOT_FOUND');
-    if (req.body.status === 'cancelled') return res.json(await bookings.cancel(b.ref, req, null, req.user.id));
-    const r = await withTransaction(async (c) => {
-      const u = await one(c, "UPDATE bookings SET status = $2 WHERE id = $1 AND status = 'confirmed' RETURNING ref, status", [req.params.id, req.body.status]);
-      if (!u) throw E.conflict('BOOKING_NOT_UPDATABLE');
-      await audit.log(c, { actorId: req.user.id, action: 'booking.status', entity: 'bookings', entityId: req.params.id, diff: req.body, ip: req.ip });
-      return u;
-    });
-    res.json(r);
+  api.post('/bookings/seen', { summary: 'Mark every booking as seen (clears the "new" badges)', auth: B, status: 200 }, async (_req, res) => {
+    const r = await q(null, 'UPDATE bookings SET admin_seen_at = now() WHERE admin_seen_at IS NULL');
+    await q(null, "UPDATE admin_notifications SET read_at = COALESCE(read_at, now()) WHERE type = 'booking_created' AND read_at IS NULL");
+    res.json({ updated: r.rowCount });
   });
+  api.get('/bookings/:id', { summary: 'A1 Booking detail (opening it marks it as seen) with status history', auth: B, params: idParam }, async (req, res) => {
+    const d = await bookings.adminDetail(req.params.id, { markSeen: true });
+    await q(null, "UPDATE admin_notifications SET read_at = COALESCE(read_at, now()) WHERE type = 'booking_created' AND (payload->>'bookingId')::bigint = $1 AND read_at IS NULL", [req.params.id]);
+    res.json(d);
+  });
+  api.patch('/bookings/:id', { summary: 'Confirm / cancel a booking, mark it completed or no-show (validated transitions, audited)', auth: B, params: idParam,
+    body: z.object({ status: z.enum(['confirmed', 'completed', 'no_show', 'cancelled']) }) },
+  async (req, res) => res.json(await bookings.setStatus(req.params.id, req.body.status, req)));
   api.patch('/booking/slots/:id', { summary: 'Block / unblock a slot or change its capacity (never below booked)', auth: B, params: idParam,
     body: z.object({ isBlocked: z.boolean().optional(), capacity: z.number().int().min(0).max(100).optional() }) }, async (req, res) => {
     const s = await withTransaction(async (c) => {

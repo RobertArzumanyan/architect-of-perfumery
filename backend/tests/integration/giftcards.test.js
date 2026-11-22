@@ -7,7 +7,7 @@ const f = require('../helpers/fixtures');
 
 describe('gift cards: purchase → issue once → redeem', () => {
   let app;
-  before(async () => { app = await h.start(); });
+  before(async () => { app = await h.start(); await f.mockGateway(app); });
   after(h.stop);
 
   it('buying a gift card (no product variant) issues exactly one card after payment', async () => {
@@ -19,10 +19,12 @@ describe('gift cards: purchase → issue once → redeem', () => {
     const q = await g.call('get', '/api/v1/checkout/quote');
     const res = await g.call('post', '/api/v1/checkout/orders', { pricingHash: q.body.pricingHash, paymentMethod: 'card', email: 'buyer@test.local', phone: '+37400000000' }, { 'Idempotency-Key': f.uuid() });
     assert.equal(res.status, 201, JSON.stringify(res.body));
-    const pay = (await h.db().query('SELECT p.id, p.amount_amd FROM payments p JOIN orders o ON o.id = p.order_id WHERE o.order_number = $1', [res.body.order.number])).rows[0];
-    const sandbox = require('../../src/integrations/payments').sandbox;
-    const b = { payment_id: String(pay.id), event_id: 'gc-1', outcome: 'paid', amount: String(pay.amount_amd), currency: 'AMD' };
-    await Promise.all([1, 2, 3].map((i) => request(app).post('/api/v1/payments/card/callback').send({ ...b, event_id: `gc-${i}`, signature: sandbox.sign({ ...b, event_id: `gc-${i}` }) })));
+    // pay on the (mock) bank page, then the same payment is confirmed again by repeated verifications
+    await f.mockBank(app, res.body.paymentAction.url, 'pay');
+    const pay = (await h.db().query('SELECT p.id, p.payment_ref FROM payments p JOIN orders o ON o.id = p.order_id WHERE o.order_number = $1', [res.body.order.number])).rows[0];
+    const lifecycle = require('../../src/modules/payments/lifecycle.service');
+    await Promise.all([1, 2, 3].map(() => lifecycle.verifyPayment(pay.id, { force: true })));
+    await Promise.all([1, 2, 3].map(() => request(app).get(`/api/v1/payments/return/${pay.payment_ref}`)));
     const cards = (await h.db().query('SELECT initial_amd, balance_amd FROM gift_cards')).rows;
     assert.deepEqual(cards, [{ initial_amd: 25000, balance_amd: 25000 }]);
   });

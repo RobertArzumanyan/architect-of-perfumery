@@ -34,8 +34,8 @@ const RESOLVERS = {
   },
 };
 
-async function homepage(locale, userId) {
-  const { theme } = await themeCache.current();
+async function homepage(locale, userId, themeOverride = null) {
+  const theme = themeOverride || (await themeCache.current()).theme;
   const ctx = { theme, locale, userId, placeholders: await includePlaceholders() };
   const rows = await repo.homepageSections(theme, locale);
   const sections = await Promise.all(rows.map(async (s) => {

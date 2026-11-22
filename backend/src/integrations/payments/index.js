@@ -2,15 +2,22 @@
 const cod = require('./cod.provider');
 const idram = require('./idram.provider');
 const card = require('./card.provider');
-const sandbox = require('./sandbox.provider');
 
-/** Provider for a checkout payment method. The sandbox stands in for the card gateway only in dev/test. */
+/** Provider for a checkout payment method. */
 function forMethod(method) {
   if (method === 'cod') return cod;
   if (method === 'idram') return idram;
-  if (method === 'card') return card.isConfigured() ? card : sandbox;
+  if (method === 'card') return card;
   return null;
 }
-const forCallback = (provider) => ({ idram, card_gateway: card.isConfigured() ? card : sandbox }[provider] || null);
 
-module.exports = { forMethod, forCallback, sandbox };
+/** Is a payment method usable right now? (card: active admin-configured gateway; idram: admin or environment credentials) */
+async function isAvailable(provider) {
+  if (!provider) return false;
+  if (provider.available) return (await provider.available()).available;
+  return Boolean(await provider.isConfigured());
+}
+
+const forCallback = (provider) => ({ idram }[provider] || null);
+
+module.exports = { forMethod, forCallback, isAvailable };

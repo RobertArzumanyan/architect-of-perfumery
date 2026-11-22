@@ -21,7 +21,7 @@ async function dashboard(userId) {
     one(null, "SELECT order_number, created_at, total_amd, status FROM orders WHERE user_id = $1 AND status <> 'pending_payment' ORDER BY created_at DESC LIMIT 1", [userId]),
     one(null, "SELECT COALESCE(SUM(balance_amd),0)::int AS total FROM gift_cards WHERE recipient_user_id = $1 AND status = 'active'", [userId]),
     one(null, `SELECT b.ref, s.starts_at FROM bookings b JOIN booking_slots s ON s.id = b.slot_id
-                WHERE b.user_id = $1 AND b.status IN ('held','confirmed') AND s.starts_at > now() ORDER BY s.starts_at LIMIT 1`, [userId]),
+                WHERE b.user_id = $1 AND b.status IN ('pending','held','confirmed') AND s.starts_at > now() ORDER BY s.starts_at LIMIT 1`, [userId]),
     one(null, 'SELECT passport_number FROM scent_passports WHERE user_id = $1', [userId]),
   ]);
   return {

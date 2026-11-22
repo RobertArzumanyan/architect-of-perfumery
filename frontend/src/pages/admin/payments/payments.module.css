@@ -1,0 +1,69 @@
+/* Admin payments (settings + transactions). Same palette and rhythm as the rest of the admin (admin.module.css). */
+.status { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 20px; background: #fff; border: 1px solid var(--c-input-border); border-left: 3px solid var(--c-warning); }
+.status[data-ok='true'] { border-left-color: var(--c-success); }
+.status > div { display: flex; align-items: flex-start; gap: 12px; }
+.status strong { font-weight: 500; font-size: 15px; }
+.status p { margin: 4px 0 0; color: var(--c-muted); font-size: 13px; }
+.dot { width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--c-warning); flex: none; }
+.status[data-ok='true'] .dot { background: var(--c-success); box-shadow: 0 0 0 4px var(--c-badge-success-bg); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12px; color: var(--c-muted); }
+.checks li::before { content: '✓ '; color: var(--c-success); }
+.checks li[data-ok='false']::before { content: '! '; color: var(--c-danger); font-weight: 700; }
+.methods p { margin: 4px 0 0; font-size: 13px; }
+.wallet { margin: -1px 0 8px; padding: 16px; background: #fff; border: 1px solid var(--c-input-border); border-top: 0; display: flex; flex-direction: column; gap: 12px; }
+.gwLayout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+.gwList { display: flex; flex-direction: column; gap: 8px; }
+.gwItem { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; background: #fff; border: 1px solid var(--c-input-border); text-align: left; cursor: pointer; font: inherit; color: inherit; transition: border-color .15s; }
+.gwItem:hover { border-color: var(--c-line-strong, #bbb); }
+.gwItem[data-active='true'] { border-color: var(--c-primary); box-shadow: inset 3px 0 0 var(--c-primary); }
+.gwName { font-weight: 500; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.gwName em { font-style: normal; font-size: 11px; padding: 2px 6px; background: var(--c-primary); color: #fff; }
+.editor { background: #fff; border: 1px solid var(--c-input-border); padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.editorHead { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.editorHead h2 { margin: 0; font-size: 20px; }
+.editorHead p { margin: 6px 0 0; font-size: 13px; max-width: 620px; }
+.modeRow { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.modeRow > span { color: var(--c-muted); margin-right: 4px; }
+.modeRow button { height: 34px; padding: 0 14px; border: 1px solid var(--c-input-border); background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.modeRow button[data-active='true'] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.modeRow button:disabled { opacity: .45; cursor: not-allowed; }
+.secret { display: flex; flex-direction: column; gap: 4px; }
+.secretMeta { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--c-muted); }
+.secretMeta span[data-saved='true'] { color: var(--c-success); }
+.secretMeta button { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; text-decoration: underline; color: var(--c-muted); cursor: pointer; }
+.note { margin: 0; font-size: 12px; color: var(--c-muted); }
+.test { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 10px 14px; font-size: 13px; background: var(--c-badge-danger-bg); color: var(--c-danger); }
+.test[data-ok='true'] { background: var(--c-badge-success-bg); color: var(--c-success); }
+.test small { color: var(--c-muted); margin-left: auto; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions > * { min-width: 150px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chips button { height: 30px; padding: 0 12px; border: 1px solid var(--c-input-border); background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.chips button b { font-weight: 500; margin-left: 4px; color: var(--c-muted); }
+.chips button[data-active='true'] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.chips button[data-active='true'] b { color: rgba(255, 255, 255, .8); }
+.searchBtn { height: 36px; padding: 0 16px; border: 1px solid var(--c-primary); background: var(--c-primary); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; }
+.pager button { width: 32px; height: 32px; border: 1px solid var(--c-input-border); background: #fff; cursor: pointer; }
+.pager button:disabled { opacity: .4; cursor: default; }
+.pager .muted { margin-right: auto; }
+.err { color: var(--c-danger); }
+.detail { padding: 4px 28px 28px; display: flex; flex-direction: column; gap: 12px; }
+.detail h4 { margin: 14px 0 0; font-size: 14px; font-weight: 500; }
+.detailTop { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.detailTop small { color: var(--c-accent); letter-spacing: 1px; font-size: 12px; }
+.detailTop h3 { margin: 4px 0 0; font-size: 24px; display: flex; gap: 12px; align-items: center; }
+.dl { display: grid; grid-template-columns: 200px 1fr; gap: 6px 16px; margin: 0; font-size: 13px; }
+.dl dt { color: var(--c-muted); }
+.dl dd { margin: 0; overflow-wrap: anywhere; }
+.json { margin: 0; padding: 12px 14px; background: #f7f5f0; font-size: 12px; line-height: 1.5; overflow: auto; max-height: 220px; }
+.timeline { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
+.small { font-size: 11px; overflow-wrap: anywhere; }
+.refund { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.refundRow { margin: 0; font-size: 13px; }
+@media (max-width: 900px) {
+  .gwLayout { grid-template-columns: 1fr; }
+  .status { flex-direction: column; align-items: flex-start; }
+  .dl { grid-template-columns: 1fr; }
+  .refund { grid-template-columns: 1fr; }
+}

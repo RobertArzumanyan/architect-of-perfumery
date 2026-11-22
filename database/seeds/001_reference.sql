@@ -6,7 +6,7 @@ INSERT INTO permissions (key) VALUES
  ('dashboard.view'),('analytics.view'),('orders.manage'),('products.manage'),('catalog.manage'),('inventory.manage'),
  ('customers.view'),('customers.manage'),('passports.manage'),('bookings.manage'),('giftcards.manage'),
  ('promotions.manage'),('content.manage'),('theme.toggle'),('notifications.manage'),('settings.manage'),
- ('payments.manage'),('delivery.manage'),('users.manage')
+ ('payments.manage'),('payments.view'),('delivery.manage'),('users.manage'),('site_editor.manage')
 ON CONFLICT (key) DO NOTHING;
 
 INSERT INTO roles (key, name, is_system) VALUES ('administrator','Administrator',true), ('editor','Editor',true)
@@ -123,6 +123,6 @@ WHERE s.key = 'lab_visit' AND NOT EXISTS (SELECT 1 FROM booking_availability_rul
 -- ---------- Notification templates (bodies fall back to backend/src/locales until edited in A6) ----------
 INSERT INTO notification_templates (key, channel) VALUES
  ('welcome','email'),('password_reset','email'),('order_confirmation','email'),('order_status','email'),
- ('booking_confirmation','email'),('booking_reminder','email'),('lab_request_received','email'),
+ ('booking_confirmation','email'),('booking_reminder','email'),('booking_received','email'),('lab_request_received','email'),
  ('gift_card_delivery','email'),('admin_invite','email')
 ON CONFLICT (key, channel) DO NOTHING;

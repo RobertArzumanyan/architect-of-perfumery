@@ -10,6 +10,7 @@ import { useForm } from '../../hooks/useForm';
 import { accountApi, wishlistApi } from '../../services/endpoints';
 import { useI18n } from '../../i18n';
 import { formatAmd, formatDate, formatTime } from '../../utils/format';
+import { BOOKING_TONE } from '../booking/status';
 
 function Loader({ q, children }) {
   if (q.error) return <ErrorState error={q.error} onRetry={q.refetch} />;
@@ -61,7 +62,7 @@ export function Bookings() {
     return (
       <table className={s.table}>
         <thead><tr><th>{t('booking.reference')}</th><th>{t('account.date')}</th><th>{t('account.time')}</th><th>{t('booking.participants')}</th><th>{t('account.status')}</th></tr></thead>
-        <tbody>{items.map((b) => <tr key={b.ref}><td><Link to={href(`/booking/confirmation/${b.ref}`)}>{b.ref}</Link></td><td>{formatDate(b.starts_at || b.startsAt)}</td><td>{formatTime(b.starts_at || b.startsAt)}</td><td>{b.participants}</td><td><StatusBadge status={b.status} /></td></tr>)}</tbody>
+        <tbody>{items.map((b) => <tr key={b.ref}><td><Link to={href(`/booking/confirmation/${b.ref}`)}>{b.ref}</Link></td><td>{formatDate(b.starts_at || b.startsAt)}</td><td>{formatTime(b.starts_at || b.startsAt)}</td><td>{b.participants}</td><td><StatusBadge tone={BOOKING_TONE[b.status]}>{t(`bookingStatus.${b.status}`)}</StatusBadge></td></tr>)}</tbody>
       </table>
     );
   }}</Loader>;

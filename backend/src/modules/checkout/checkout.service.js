@@ -3,7 +3,8 @@
  * Checkout (Figma 42) — quote and order creation. Order creation is transaction T3 of Phase 2 §M.2
  * (diagram Q.1). Lock order: cart → promo_codes → gift_cards → inventory (ascending variant_id).
  */
-const { withTransaction, one } = require('../../database/db');
+const { withTransaction, one, many } = require('../../database/db');
+const lifecycle = require('../payments/lifecycle.service');
 const cartIdentity = require('../cart/cart.identity');
 const cartService = require('../cart/cart.service');
 const cartRepo = require('../cart/cart.repository');
@@ -38,7 +39,15 @@ function paymentMethodFor(requested, total) {
  */
 async function createOrder(req, body, idempotencyKey) {
   const existing = await ordersRepo.byIdempotencyKey(null, idempotencyKey);
-  if (existing) return finishResponse(existing, null);
+  if (existing) {
+    // Repeated request (double click, network retry): same order, and for cards the SAME bank attempt —
+    // never a second initialisation / charge.
+    if (existing.payment_method === 'card') {
+      const last = await one(null, "SELECT * FROM payments WHERE order_id = $1 AND provider = 'card_gateway' ORDER BY id DESC LIMIT 1", [existing.id]);
+      return finishResponse(existing, existing.status === 'pending_payment' ? lifecycle.actionFor(last) : null);
+    }
+    return finishResponse(existing, null);
+  }
 
   const result = await withTransaction(async (c) => {
     const { cart } = await cartIdentity.resolve(c, req, { lock: true });
@@ -67,7 +76,7 @@ async function createOrder(req, body, idempotencyKey) {
       if (max != null && q.totals.total > max) throw E.conflict('COD_LIMIT_EXCEEDED', { max });
     }
     const provider = method === 'gift_card_only' ? null : providers.forMethod(method);
-    if (provider && !provider.isConfigured()) throw E.unavailable('PAYMENT_METHOD_NOT_CONFIGURED', { method });
+    if (provider && !(await providers.isAvailable(provider))) throw E.unavailable('PAYMENT_METHOD_NOT_CONFIGURED', { method });
 
     const settings = await settingsRepo.get(c);
     const online = method === 'idram' || method === 'card';
@@ -130,7 +139,8 @@ async function createOrder(req, body, idempotencyKey) {
   let action = null;
   if (result.provider && result.payment && result.order.status === 'pending_payment') {
     action = await result.provider.createPayment({ order: result.order, payment: result.payment, locale: req.locale });
-    await one(null, "UPDATE payments SET status = 'pending' WHERE id = $1 AND status = 'created' RETURNING id", [result.payment.id]);
+    // Card attempts manage their own status (lifecycle.service); Idram's hand-off is a plain form.
+    if (result.provider.key !== 'card_gateway') await one(null, "UPDATE payments SET status = 'pending' WHERE id = $1 AND status = 'created' RETURNING id", [result.payment.id]);
   }
   return finishResponse(result.order, action);
 }
@@ -139,7 +149,7 @@ function finishResponse(order, action) {
   return {
     order: { id: order.id, number: order.order_number, status: order.status, paymentStatus: order.payment_status,
       paymentMethod: order.payment_method, total: order.total_amd, reservationExpiresAt: order.reservation_expires_at },
-    paymentAction: action, // { type: 'redirect', url } | { type: 'form_post', url, fields } | { type: 'none' } | null
+    paymentAction: action, // { type: 'redirect', url } | { type: 'form_post', url, fields } | { type: 'pending' } | { type: 'failed', code } | { type: 'none' } | null
   };
 }
 
@@ -155,13 +165,42 @@ async function retryPayment(req, orderNumber, newMethod) {
     throw E.conflict('ORDER_NOT_PAYABLE');
   }
   if (newMethod && newMethod !== order.payment_method) {
+    // Switching away from a card attempt that the customer may still complete at the bank would risk a double charge.
+    const openCard = await many(null, "SELECT id FROM payments WHERE order_id = $1 AND provider = 'card_gateway' AND status IN ('created','pending','processing')", [order.id]);
+    for (const p of openCard) await lifecycle.verifyPayment(p.id).catch(() => null);
+    if (openCard.length && await one(null, "SELECT 1 FROM payments WHERE order_id = $1 AND provider = 'card_gateway' AND status IN ('created','processing','paid') LIMIT 1", [order.id])) {
+      throw E.conflict('PAYMENT_IN_PROGRESS');
+    }
+    await one(null, "UPDATE payments SET status = 'cancelled', failure_code = 'method_switched' WHERE order_id = $1 AND provider = 'card_gateway' AND status = 'pending' RETURNING id", [order.id]);
     const switched = await one(null, `UPDATE orders SET payment_method = $2, updated_at = now()
        WHERE id = $1 AND status = 'pending_payment' AND payment_method IN ('idram', 'card') RETURNING *`, [order.id, newMethod]);
     if (!switched) throw E.conflict('ORDER_NOT_PAYABLE');
     order = switched;
   }
   const provider = providers.forMethod(order.payment_method);
-  if (!provider || !provider.isConfigured()) throw E.unavailable('PAYMENT_METHOD_NOT_CONFIGURED');
+  if (!provider || !(await providers.isAvailable(provider))) throw E.unavailable('PAYMENT_METHOD_NOT_CONFIGURED');
+
+  if (provider.key === 'card_gateway') {
+    // Never start a second bank attempt while an earlier one could still be paid: verify open attempts first.
+    const open = await many(null, "SELECT * FROM payments WHERE order_id = $1 AND provider = 'card_gateway' AND status IN ('created','pending','processing') ORDER BY id", [order.id]);
+    for (const p of open) await lifecycle.verifyPayment(p.id, { via: 'verification' }).catch(() => null);
+    const still = await many(null, "SELECT * FROM payments WHERE order_id = $1 AND provider = 'card_gateway' AND status IN ('created','pending','processing','paid') ORDER BY id DESC", [order.id]);
+    if (still.some((p) => p.status === 'paid')) throw E.conflict('ORDER_ALREADY_PAID');
+    if (still.some((p) => p.status === 'processing' || p.status === 'created')) throw E.conflict('PAYMENT_IN_PROGRESS');
+    const reusable = still.find((p) => p.status === 'pending' && p.redirect_url && p.expires_at && new Date(p.expires_at) > new Date());
+    if (reusable) return finishResponse(order, { type: 'redirect', url: reusable.redirect_url });
+    // A single new attempt per order at a time: the order row lock serialises concurrent "Try again" clicks.
+    const payment = await withTransaction(async (c) => {
+      const o = await one(c, "SELECT id FROM orders WHERE id = $1 AND status = 'pending_payment' FOR UPDATE", [order.id]);
+      if (!o) throw E.conflict('ORDER_NOT_PAYABLE');
+      const busy = await one(c, "SELECT id FROM payments WHERE order_id = $1 AND provider = 'card_gateway' AND status IN ('created','pending','processing')", [order.id]);
+      if (busy) throw E.conflict('PAYMENT_IN_PROGRESS');
+      await one(c, "UPDATE orders SET payment_status = 'pending' WHERE id = $1 RETURNING id", [order.id]);
+      return one(c, `INSERT INTO payments (order_id, provider, amount_amd, status) VALUES ($1,'card_gateway',$2,'created') RETURNING *`, [order.id, order.total_amd]);
+    });
+    return finishResponse(order, await provider.createPayment({ order, payment, locale: req.locale }));
+  }
+
   const payment = await one(null, `INSERT INTO payments (order_id, provider, amount_amd, status) VALUES ($1,$2,$3,'pending') RETURNING *`,
     [order.id, provider.key, order.total_amd]);
   return finishResponse(order, await provider.createPayment({ order, payment, locale: req.locale }));

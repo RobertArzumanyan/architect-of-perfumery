@@ -22,7 +22,7 @@ export default function HolidayBar() {
     return () => clearInterval(id);
   }, [target]);
   return (
-    <div className={s.holidayBar}>
+    <div className={s.holidayBar} data-cms-section="holiday-bar">
       <img className={`${s.holidayFlake} ${s.flakeL}`} src={flake} alt="" />
       <span className={s.holidayD}>{t('holiday.bar', r)}</span>
       <span className={s.holidayM}>{t('holiday.barMobile', r)}</span>

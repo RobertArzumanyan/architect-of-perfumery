@@ -1,18 +1,16 @@
 'use strict';
 /**
- * Bank card gateway. BLOCKED on decision D24: the bank/acquirer has not been chosen, so its API,
- * hosted-page vs embedded fields, and signature scheme are unknown. This adapter refuses to run
- * (503 PAYMENT_METHOD_NOT_CONFIGURED) instead of pretending to charge cards. When the bank is
- * chosen, implement createPayment/parseCallback here against its documentation; nothing else in the
- * system changes (Phase 2 §I.3 interface).
+ * Bank card payments ("Bank card" at checkout). The concrete bank is chosen and configured by an administrator in
+ * Admin → Payment settings (gateway adapters in ./gateways, encrypted credentials in payment_gateway_configs).
+ * Nothing here depends on environment credentials any more; see modules/payments/lifecycle.service.js for the flow.
  */
-const env = require('../../config/env');
-
 module.exports = {
   key: 'card_gateway',
-  // Stays false until a real adapter is written for the chosen bank (credentials alone are not enough).
-  isConfigured: () => false,
-  hasCredentials: () => Boolean(env.CARD_GATEWAY_NAME && env.CARD_GATEWAY_BASE_URL && env.CARD_GATEWAY_USERNAME && env.CARD_GATEWAY_PASSWORD),
-  async createPayment() { throw Object.assign(new Error('card gateway not implemented (D24)'), { notConfigured: true }); },
-  parseCallback() { return { signatureValid: false, kind: 'result' }; },
+  /** Async: online payments switched on AND an active, implemented, fully configured gateway. */
+  async available() {
+    return require('../../modules/payments/gatewayConfig.service').cardAvailability();
+  },
+  async createPayment({ order, payment }) {
+    return require('../../modules/payments/lifecycle.service').startCardPayment({ order, payment });
+  },
 };

@@ -4,7 +4,7 @@ import { api, newIdempotencyKey } from './http';
 export const publicApi = {
   bootstrap: () => api.get('/public/bootstrap'),
   theme: () => api.get('/public/theme'),
-  homepage: () => api.get('/content/homepage'),
+  homepage: (theme) => api.get('/content/homepage', { query: { theme } }),
   page: (slug) => api.get(`/content/pages/${slug.split('/').map(encodeURIComponent).join('/')}`),
   collections: () => api.get('/content/collections'),
 };
@@ -68,6 +68,7 @@ export const accountApi = {
   passport: () => api.get('/account/scent-passport'),
 };
 export const bookingApi = {
+  services: () => api.get('/booking/services'),
   availability: (month, service = 'lab_visit') => api.get('/booking/availability', { query: { month, service } }),
   slots: (date, service = 'lab_visit') => api.get('/booking/slots', { query: { date, service } }),
   book: (b, key = newIdempotencyKey()) => api.post('/booking/bookings', b, { idempotencyKey: key }),

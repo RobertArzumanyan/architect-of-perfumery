@@ -16,7 +16,7 @@ async function kpis(days) {
     FROM orders o WHERE ${PAID}`, [days]);
   const b = await one(null, `SELECT COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $1))::int AS cur,
                                     COUNT(*) FILTER (WHERE created_at < now() - make_interval(days => $1) AND created_at >= now() - make_interval(days => $1*2))::int AS prev
-                               FROM bookings WHERE status IN ('confirmed','completed')`, [days]);
+                               FROM bookings WHERE status IN ('pending','confirmed','completed')`, [days]);
   const c = await one(null, `SELECT COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $1))::int AS cur,
                                     COUNT(*) FILTER (WHERE created_at < now() - make_interval(days => $1) AND created_at >= now() - make_interval(days => $1*2))::int AS prev
                                FROM users u WHERE NOT EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = u.id)`, [days]);

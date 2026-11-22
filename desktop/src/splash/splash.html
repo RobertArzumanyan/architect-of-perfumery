@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<title>Architect of Perfumery Admin</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-app-region: drag; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(120% 90% at 50% 0%, #2b5443 0%, #13241f 70%); color: #f3ead6;
+    font: 13px/1.4 'Segoe UI', 'Noto Sans Armenian', system-ui, sans-serif; border: 1px solid rgba(201, 169, 110, .35); box-sizing: border-box; }
+  img { height: 92px; opacity: .95; animation: rise .6s ease-out both; }
+  h1 { margin: 0; font: 600 13px/1 'Segoe UI', sans-serif; letter-spacing: .32em; text-transform: uppercase; animation: rise .6s .1s ease-out both; }
+  p { margin: 0; color: #c9a96e; letter-spacing: .12em; font-size: 11px; text-transform: uppercase; animation: rise .6s .2s ease-out both; }
+  .bar { width: 160px; height: 2px; margin-top: 10px; border-radius: 2px; background: rgba(243, 234, 214, .15); overflow: hidden; }
+  .bar::after { content: ''; display: block; width: 40%; height: 100%; background: #c9a96e; animation: load 1.1s ease-in-out infinite; }
+  @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+</style>
+</head>
+<body>
+  <img src="logo-white.png" alt="">
+  <h1>Architect of Perfumery</h1>
+  <p>Ադմինիստրատորի վահանակ</p>
+  <div class="bar" role="progressbar" aria-label="Loading"></div>
+</body>
+</html>

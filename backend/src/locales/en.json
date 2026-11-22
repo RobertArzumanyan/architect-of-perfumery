@@ -92,7 +92,32 @@
     "invalid_image": "This image could not be read.",
     "nothing_to_update": "Nothing to update.",
     "rule_not_found": "Rule not found.",
-    "secrets_not_allowed_here": "Secrets must be set in the server environment, not here."
+    "secrets_not_allowed_here": "Secrets must be set in the server environment, not here.",
+    "booking_duplicate": "You already have a booking for this time. Please check your email or choose another time.",
+    "booking_ref_unavailable": "We could not create the booking right now. Please try again.",
+    "payment_in_progress": "A payment for this order is still being confirmed by the bank. Please wait a moment before trying again.",
+    "order_already_paid": "This order has already been paid.",
+    "payment_init_failed": "The bank could not start the payment. Please try again or choose another method.",
+    "gateway_not_found": "Unknown payment gateway.",
+    "gateway_not_configured": "Save the gateway settings first.",
+    "mode_not_supported": "This gateway does not support the selected mode.",
+    "unknown_gateway_fields": "Some fields do not belong to this gateway.",
+    "payment_config_key_missing": "The server has no PAYMENT_CONFIG_KEY, so credentials cannot be stored securely.",
+    "stored_credentials_unreadable": "Stored credentials cannot be decrypted (the encryption key changed). Re-enter all secret fields.",
+    "connection_test_required": "Run a successful connection test before activating the gateway.",
+    "adapter_not_implemented": "This bank's integration is waiting for its official API documentation and cannot be activated yet.",
+    "credentials_incomplete": "Required gateway fields are missing.",
+    "encryption_key_missing": "The server has no PAYMENT_CONFIG_KEY to decrypt the credentials.",
+    "production_not_supported": "This gateway cannot be used in production mode.",
+    "https_required": "Production payments require HTTPS public URLs (PUBLIC_API_URL / PUBLIC_WEB_URL).",
+    "test_mode_in_production": "A gateway in test mode cannot take payments on the production server.",
+    "payment_not_found": "Payment not found.",
+    "payment_not_refundable": "Only paid payments can be refunded.",
+    "refund_amount_invalid": "Invalid refund amount.",
+    "refund_not_supported": "This gateway does not support refunds.",
+    "refund_in_progress": "A refund for this payment is already in progress.",
+    "refund_rejected": "The bank rejected the refund.",
+    "gateway_config_unavailable": "The gateway configuration is unavailable."
   },
   "email": {
     "welcome": {
@@ -112,8 +137,8 @@
       "body": "Your order {{orderNumber}} is now: {{status}}."
     },
     "booking_confirmation": {
-      "subject": "Your visit is booked ({{ref}})",
-      "body": "Your laboratory visit is confirmed.\nReference: {{ref}}\nParticipants: {{participants}}"
+      "subject": "Your visit is confirmed ({{ref}})",
+      "body": "Your laboratory visit is confirmed.\nDate: {{date}}, {{time}}\nParticipants: {{participants}}\nReference: {{ref}}"
     },
     "booking_reminder": {
       "subject": "Reminder: your visit tomorrow ({{ref}})",
@@ -130,6 +155,10 @@
     "admin_invite": {
       "subject": "Invitation to the AOP admin panel",
       "body": "You have been invited to the Architect of Perfumery admin panel. Accept within 7 days:\n{{url}}"
+    },
+    "booking_received": {
+      "subject": "We received your booking request ({{ref}})",
+      "body": "Thank you! We have received your request to visit the laboratory.\nDate: {{date}}, {{time}}\nParticipants: {{participants}}\nReference: {{ref}}\n\nThe request is pending: we will confirm it shortly."
     }
   }
 }

@@ -4,12 +4,16 @@ const sessions = require('./session.service');
 const cartService = require('../cart/cart.service');
 const cartIdentity = require('../cart/cart.identity');
 
+/** Clients that keep the session token themselves (Bearer) instead of an httpOnly cookie: mobile app, Windows desktop admin. */
+const TOKEN_CLIENTS = new Set(['mobile', 'desktop']);
+const clientOf = (req) => (TOKEN_CLIENTS.has(req.get('x-client')) ? req.get('x-client') : 'web');
+
 const ctxOf = (req) => ({
-  clientType: req.get('x-client') === 'mobile' ? 'mobile' : 'web',
+  clientType: clientOf(req),
   userAgent: req.get('user-agent'), ip: req.ip, locale: req.locale,
 });
 
-/** Web: token in httpOnly cookie. Mobile: token in body (ADR-001 §2). The guest cart is merged (T2). */
+/** Web: token in httpOnly cookie. Mobile/desktop: token in body (ADR-001 §2). The guest cart is merged (T2). */
 async function respondWithSession(req, res, status, { user, token, csrfToken }) {
   const guest = cartIdentity.guestToken(req);
   if (guest) {
@@ -17,7 +21,7 @@ async function respondWithSession(req, res, status, { user, token, csrfToken }) 
     res.clearCookie(cartIdentity.COOKIE, { path: '/' });
   }
   const body = { user, csrfToken };
-  if (req.get('x-client') === 'mobile') body.token = token;
+  if (clientOf(req) !== 'web') body.token = token;
   else sessions.setCookie(res, token);
   res.status(status).json(body);
 }

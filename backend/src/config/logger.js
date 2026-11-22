@@ -20,6 +20,16 @@ const REDACT = [
   '*.cvc',
   '*.pan',
   '*.code',
+  // payment gateway credentials (Admin → Payment settings)
+  '*.secrets',
+  '*.secrets_ciphertext',
+  '*.apiKey',
+  '*.api_key',
+  '*.apiPassword',
+  '*.api_password',
+  '*.privateKey',
+  '*.webhookSecret',
+  'req.body.secrets',
 ];
 
 const logger = pino({

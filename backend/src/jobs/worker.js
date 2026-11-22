@@ -6,6 +6,7 @@
 const logger = require('../config/logger');
 const pool = require('../database/pool');
 const payments = require('../modules/payments/payments.service');
+const paymentLifecycle = require('../modules/payments/lifecycle.service');
 const outbox = require('./outbox.job');
 const integrity = require('./integrity.job');
 const generator = require('../modules/bookings/slots.generator');
@@ -23,6 +24,8 @@ async function singleton(key, fn) {
 
 const jobs = [
   { name: 'expire_holds', every: 60_000, run: () => payments.expireHolds() },
+  // card payments: verify pending / uncertain attempts with the bank (SKIP LOCKED, safe on several workers)
+  { name: 'reconcile_payments', every: 60_000, run: () => paymentLifecycle.reconcile() },
   { name: 'outbox', every: 15_000, run: () => outbox.run() },
   { name: 'generate_slots', every: 6 * 3600_000, run: () => singleton(LOCKS.slots, () => {
     const from = new Date().toISOString().slice(0, 10); const to = new Date(Date.now() + 120 * 86400000).toISOString().slice(0, 10);

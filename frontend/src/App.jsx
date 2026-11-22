@@ -1,9 +1,13 @@
-/** Provider order: router → theme (needs location for re-checks) → i18n → auth → cart. */
+/** Provider order: router → theme (needs location for re-checks) → website-editor content → i18n → auth → cart. */
 import { ThemeProvider, useTheme } from './store/ThemeContext';
 import { I18nProvider } from './i18n';
+import { SiteContentProvider } from './cms/SiteContent';
+import ContentEffects from './cms/ContentEffects';
 import { AuthProvider } from './store/AuthContext';
 import { CartProvider } from './store/CartContext';
 import AppRoutes from './routes/AppRoutes';
+import { isDesktop } from './desktop/desktop';
+import DesktopBridge from './desktop/DesktopBridge';
 
 function WithI18n({ children }) {
   const { theme } = useTheme();
@@ -13,13 +17,17 @@ function WithI18n({ children }) {
 export default function App() {
   return (
     <ThemeProvider>
-      <WithI18n>
-        <AuthProvider>
-          <CartProvider>
-            <AppRoutes />
-          </CartProvider>
-        </AuthProvider>
-      </WithI18n>
+      <SiteContentProvider>
+        <WithI18n>
+          <AuthProvider>
+            <CartProvider>
+              <ContentEffects />
+              <AppRoutes />
+              {isDesktop && <DesktopBridge />}
+            </CartProvider>
+          </AuthProvider>
+        </WithI18n>
+      </SiteContentProvider>
     </ThemeProvider>
   );
 }

@@ -27,6 +27,12 @@ async function many(client, text, params) {
  */
 async function withTransaction(fn) {
   const client = await pool.connect();
+  // A checked-out client has no listener of its own: if PostgreSQL drops the connection between two queries of the
+  // transaction (restart, failover, admin terminate), pg emits 'error' on it and an unhandled 'error' event would crash
+  // the whole API process. Record it instead; the pending/next query rejects and the request gets a normal error response.
+  let broken = null;
+  const onError = (err) => { broken = err; };
+  client.on('error', onError);
   try {
     await client.query('BEGIN');
     const result = await fn(client);
@@ -39,7 +45,8 @@ async function withTransaction(fn) {
     }
     throw err;
   } finally {
-    client.release();
+    client.off('error', onError);
+    client.release(broken || undefined); // a broken connection is discarded instead of being reused
   }
 }
 

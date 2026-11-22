@@ -7,17 +7,26 @@ const api = createModuleRouter('Bookings', { mountPath: '/booking' });
 const { z } = api;
 const svcQ = z.object({ service: z.string().max(60).default('lab_visit') });
 
+/** Names: letters (any script, incl. Armenian), spaces, apostrophes, dots and hyphens. */
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s'’.-]*$/u;
+/** Phone: optional +, digits and the usual separators; 8–15 digits in total (E.164 allows at most 15). */
+const PHONE = /^\+?[\d\s().-]+$/;
+const name = z.string().trim().min(1).max(100).regex(NAME, 'name');
+const phone = z.string().trim().min(5).max(40).regex(PHONE, 'phone')
+  .refine((v) => { const n = v.replace(/\D/g, '').length; return n >= 8 && n <= 15; }, { message: 'phone' });
+
 api.get('/services', { summary: 'Bookable services' }, async (req, res) => res.json({ items: await s.services(req.locale) }));
-api.get('/availability', { summary: '15/16 Month calendar: free / busy days', query: svcQ.extend({ month: z.string().regex(/^\d{4}-\d{2}$/) }) },
+api.get('/availability', { summary: '15/16 Month calendar: free / busy / unavailable days', query: svcQ.extend({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) }) },
   async (req, res) => res.json(await s.availability(req.query.service, req.query.month)));
 api.get('/slots', { summary: '17 Time slots of a day', query: svcQ.extend({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }) },
   async (req, res) => res.json(await s.slots(req.query.service, req.query.date)));
 api.post('/bookings', {
-  summary: 'Book a slot (T8: transaction-safe capacity)', auth: 'optional', idempotent: true, middleware: idempotency('booking'),
+  summary: 'Request a booking — stored as pending until an administrator confirms it (T8: transaction-safe capacity)',
+  auth: 'optional', idempotent: true, middleware: idempotency('booking'),
   body: z.object({
     slotId: z.number().int().positive(), participants: z.number().int().min(1).max(20),
-    firstName: z.string().trim().min(1).max(100), lastName: z.string().trim().min(1).max(100),
-    phone: z.string().trim().min(5).max(40), email: z.string().trim().toLowerCase().email(), notes: z.string().trim().max(1000).optional(),
+    firstName: name, lastName: name, phone,
+    email: z.string().trim().toLowerCase().max(254).email(), notes: z.string().trim().max(1000).optional(),
   }),
 }, async (req, res) => res.status(201).json(await s.create(req, req.body, req.get('idempotency-key'))));
 const refP = z.object({ ref: z.string().regex(/^B\d{6}$/) });

@@ -26,7 +26,7 @@ export default function Header() {
   const current = stripLocale(pathname);
 
   return (
-    <header className={s.header}>
+    <header className={s.header} data-cms-section="header">
       <div className={s.headerInner}>
         <button type="button" className={cx(s.burger, s.mobileOnly)} onClick={() => setMenu(true)} aria-label={t('nav.menu')}><Icon name="menu" /></button>
         <Link to={href('/')} className={s.brand} aria-label="Architect of Perfumery">

@@ -1,7 +1,8 @@
 'use strict';
 /**
- * Idram merchant integration (Figma 42 / A8). Requires credentials (Phase 2 §I, decision D24/credentials):
- *   IDRAM_RECEIVER_ID (EDP_REC_ACCOUNT), IDRAM_SECRET_KEY.
+ * Idram merchant integration (Figma 42 / A8). Credentials — receiver account (EDP_REC_ACCOUNT) and secret key — are
+ * entered in Admin → Payment settings (stored AES-256-GCM encrypted, see gatewayConfig.service). The environment
+ * variables IDRAM_RECEIVER_ID / IDRAM_SECRET_KEY remain a fallback for installations that already use them.
  * Flow: browser form-POST to Idram → Idram calls our result URL twice: a pre-check (EDP_PRECHECK=YES,
  * we answer "OK" if the bill exists with that amount) and the payment confirmation with EDP_CHECKSUM.
  *
@@ -15,18 +16,29 @@ const env = require('../../config/env');
 const { redact, sha256 } = require('./redact');
 
 const ALLOW = ['EDP_BILL_NO', 'EDP_REC_ACCOUNT', 'EDP_PAYER_ACCOUNT', 'EDP_AMOUNT', 'EDP_TRANS_ID', 'EDP_TRANS_DATE', 'EDP_PRECHECK'];
-const isConfigured = () => Boolean(env.IDRAM_RECEIVER_ID && env.IDRAM_SECRET_KEY);
+/** { receiverId, secretKey } from the Admin Panel (encrypted) or, if none saved there, from the environment. */
+async function credentials() {
+  const cfg = require('../../modules/payments/gatewayConfig.service');
+  const saved = await cfg.walletCredentials('idram').catch(() => null);
+  if (saved && saved.receiverId && saved.secretKey) return { ...saved, source: 'admin' };
+  if (env.IDRAM_RECEIVER_ID && env.IDRAM_SECRET_KEY) return { receiverId: env.IDRAM_RECEIVER_ID, secretKey: env.IDRAM_SECRET_KEY, source: 'environment' };
+  return null;
+}
+const isConfigured = async () => Boolean(await credentials());
 
 module.exports = {
   key: 'idram',
   isConfigured,
+  credentials,
   async createPayment({ order, payment, locale }) {
+    const cred = await credentials();
+    if (!cred) throw Object.assign(new Error('Idram is not configured'), { notConfigured: true });
     return {
       type: 'form_post',
       url: env.IDRAM_PAYMENT_URL,
       fields: {
         EDP_LANGUAGE: locale === 'hy' ? 'AM' : 'EN',
-        EDP_REC_ACCOUNT: env.IDRAM_RECEIVER_ID,
+        EDP_REC_ACCOUNT: cred.receiverId,
         EDP_DESCRIPTION: `Architect of Perfumery ${order.order_number}`,
         EDP_AMOUNT: String(payment.amount_amd),
         EDP_BILL_NO: String(payment.id),
@@ -34,21 +46,22 @@ module.exports = {
     };
   },
   /** Returns a normalised event; never trusts anything before the checksum is verified. */
-  parseCallback(body) {
+  async parseCallback(body) {
+    const cred = (await credentials()) || { receiverId: null, secretKey: '' };
     const precheck = body.EDP_PRECHECK === 'YES';
     const base = {
       provider: 'idram', paymentId: Number(body.EDP_BILL_NO), amount: Number(body.EDP_AMOUNT), currency: 'AMD',
       payloadRedacted: redact(body, ALLOW), payloadSha256: sha256(body),
     };
-    if (precheck) return { ...base, kind: 'precheck', signatureValid: body.EDP_REC_ACCOUNT === env.IDRAM_RECEIVER_ID };
+    if (precheck) return { ...base, kind: 'precheck', signatureValid: !!cred.receiverId && body.EDP_REC_ACCOUNT === cred.receiverId };
     const expected = crypto.createHash('md5').update([
-      body.EDP_REC_ACCOUNT, body.EDP_AMOUNT, env.IDRAM_SECRET_KEY, body.EDP_BILL_NO,
+      body.EDP_REC_ACCOUNT, body.EDP_AMOUNT, cred.secretKey, body.EDP_BILL_NO,
       body.EDP_PAYER_ACCOUNT, body.EDP_TRANS_ID, body.EDP_TRANS_DATE,
     ].join(':')).digest('hex').toUpperCase();
     const given = String(body.EDP_CHECKSUM || '').toUpperCase();
     return {
       ...base, kind: 'result', outcome: 'paid',
-      signatureValid: given.length === 32 && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected)),
+      signatureValid: !!cred.secretKey && body.EDP_REC_ACCOUNT === cred.receiverId && given.length === 32 && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected)),
       providerEventId: `${body.EDP_TRANS_ID}:paid`, providerPaymentId: String(body.EDP_TRANS_ID || ''),
     };
   },

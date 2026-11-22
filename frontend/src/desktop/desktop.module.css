@@ -1,0 +1,51 @@
+/* Desktop-only chrome (connection indicator, offline banner, sign-in). Uses the site's design tokens. */
+.status {
+  position: fixed; right: 12px; bottom: 10px; z-index: 60; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, .92); border: 1px solid rgba(0, 0, 0, .08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08); font: 500 11px/1.4 var(--font, system-ui), sans-serif; color: #42403a;
+  pointer-events: auto; user-select: none;
+}
+.status .sep { width: 1px; height: 12px; background: rgba(0, 0, 0, .15); }
+.status .who { color: #6b675e; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status .out { border: 0; background: none; padding: 0 2px; color: #1f3d2f; font: inherit; font-weight: 700; cursor: pointer; }
+.status .out:hover { text-decoration: underline; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: #9a958a; }
+.status[data-state='online'] i { background: #2f9e6a; box-shadow: 0 0 0 3px rgba(47, 158, 106, .18); }
+.status[data-state='offline'] i, .status[data-state='degraded'] i { background: #d64545; box-shadow: 0 0 0 3px rgba(214, 69, 69, .2); }
+.status[data-state='connecting'] i { background: #d9a531; }
+.offline {
+  position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 12px;
+  max-width: min(920px, calc(100vw - 32px)); padding: 10px 14px; border-radius: 10px; background: #7a1f1f; color: #fff;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .25); font: 13px/1.4 var(--font, system-ui), sans-serif;
+}
+.offline strong { flex: none; white-space: nowrap; }
+.offline span { opacity: .9; font-size: 12px; }
+.offline button { flex: none; height: 30px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.offline button:hover { background: rgba(255, 255, 255, .12); }
+.notice {
+  position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 70; padding: 9px 16px; border-radius: 10px;
+  background: #1f3d2f; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); font: 13px/1.4 var(--font, system-ui), sans-serif;
+}
+.notice[data-tone='warn'] { background: #8a5a12; }
+
+/* ---------- sign-in ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 44%) 1fr; background: #f6f4ef; }
+.hero {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 48px; color: #f3ead6; overflow: hidden;
+  background: radial-gradient(120% 80% at 20% 0%, #2b5443 0%, #13241f 75%);
+}
+.hero::after { content: ''; position: absolute; inset: 18px; border: 1px solid rgba(201, 169, 110, .35); border-radius: 14px; pointer-events: none; }
+.hero img { height: 120px; width: auto; align-self: flex-start; }
+.hero h1 { margin: 0 0 10px; font: 600 28px/1.2 var(--font-serif, Georgia), serif; letter-spacing: .02em; }
+.hero p { margin: 0; color: rgba(243, 234, 214, .78); max-width: 34ch; }
+.hero small { color: #c9a96e; letter-spacing: .2em; text-transform: uppercase; font-size: 11px; }
+.panel { display: grid; place-items: center; padding: 40px 24px; }
+.card { width: min(420px, 100%); }
+.card h2 { margin: 0 0 6px; font: 600 24px/1.25 var(--font-serif, Georgia), serif; color: #1f2a24; }
+.lead { margin: 0 0 24px; color: #6b675e; }
+.fields { display: grid; gap: 14px; margin-bottom: 16px; }
+.serverRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 18px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #e7e2d6; font-size: 13px; }
+.serverRow code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #42403a; }
+.linkBtn { border: 0; background: none; padding: 0; color: #1f3d2f; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.meta { margin-top: 18px; font-size: 12px; color: #8a8579; }
+@media (max-width: 860px) { .login { grid-template-columns: 1fr; } .hero { min-height: 220px; } }

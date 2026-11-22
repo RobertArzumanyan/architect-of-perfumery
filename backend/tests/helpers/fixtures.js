@@ -66,4 +66,31 @@ async function placeOrder(c, { paymentMethod = 'cod', email = 'buyer@test.local'
   });
 }
 
-module.exports = { uuid, product, promotion, userWithRole, client, guest, placeOrder };
+/** Mock bank test credentials (see src/integrations/payments/gateways/mock.gateway.js). */
+const MOCK = { merchantId: 'MOCK-MERCHANT-001', apiKey: 'mock_sk_test_7f3a9c21', webhookSecret: 'mock_whsec_test_51d0e8' };
+
+/** Configure + test + activate the mock card gateway through the Admin API and switch online payments on. */
+async function mockGateway(app) {
+  const admin = await client(app, await userWithRole('administrator'));
+  const put = await admin.put('/api/v1/admin/payment-gateways/mock').send({ mode: 'test', publicConfig: { merchantId: MOCK.merchantId }, secrets: { apiKey: MOCK.apiKey, webhookSecret: MOCK.webhookSecret } });
+  if (put.status !== 200) throw new Error(`gateway save ${put.status} ${JSON.stringify(put.body)}`);
+  const t = await admin.post('/api/v1/admin/payment-gateways/mock/test');
+  if (!t.body.ok) throw new Error(`gateway test ${JSON.stringify(t.body)}`);
+  const a = await admin.post('/api/v1/admin/payment-gateways/mock/activate');
+  if (a.status !== 200) throw new Error(`activate ${a.status} ${JSON.stringify(a.body)}`);
+  await admin.patch('/api/v1/admin/settings/payments/card_gateway').send({ is_enabled: true });
+  return admin;
+}
+
+/** The customer acts on the mock bank's hosted page; returns the storefront URL the browser finally lands on. */
+async function mockBank(app, redirectUrl, action) {
+  const bankPath = new URL(redirectUrl).pathname;
+  const page = await request(app).get(bankPath);
+  if (page.status !== 200) throw new Error(`bank page ${page.status}`);
+  const done = await request(app).post(`${bankPath}/complete`).type('form').send({ action });
+  if (done.status !== 303) throw new Error(`bank complete ${done.status}`);
+  const back = await request(app).get(new URL(done.headers.location).pathname);
+  return back.headers.location;
+}
+
+module.exports = { uuid, product, promotion, userWithRole, client, guest, placeOrder, MOCK, mockGateway, mockBank };

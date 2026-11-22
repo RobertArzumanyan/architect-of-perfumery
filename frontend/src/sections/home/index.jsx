@@ -22,7 +22,8 @@ export default function HomeSections({ sections, christmas }) {
     <div ref={ref} className={s.home}>
       {sections.map((section) => {
         const C = SECTIONS[section.key];
-        return C ? <C key={section.key} section={section} christmas={christmas} /> : null;
+        // display:contents wrapper = stable section id for the website editor, no effect on layout
+        return C ? <div key={section.key} className="cms-contents" data-cms-section={`home.${section.key}`}><C section={section} christmas={christmas} /></div> : null;
       })}
     </div>
   );

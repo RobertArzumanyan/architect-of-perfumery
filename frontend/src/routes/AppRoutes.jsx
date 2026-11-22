@@ -27,12 +27,15 @@ const Reset = lazy(() => import('../pages/auth/AuthPages').then((m) => ({ defaul
 const AcceptInvite = lazy(() => import('../pages/auth/AcceptInvite'));
 const AccountLayout = lazy(() => import('../layouts/AccountLayout'));
 const AdminLayout = lazy(() => import('../layouts/AdminLayout'));
+const SiteEditor = lazy(() => import('../pages/admin/siteEditor/SiteEditor'));
+const MediaPage = lazy(() => import('../pages/admin/siteEditor/MediaPage'));
+const DesktopLogin = lazy(() => import('../desktop/DesktopLogin'));
 
 const acc = (name) => lazy(() => import('../pages/account/AccountPages').then((m) => ({ default: m[name] })));
 const adm = (name) => lazy(() => import('../pages/admin/AdminPages').then((m) => ({ default: m[name] })));
 const A = Object.fromEntries(['Dashboard', 'Personal', 'Orders', 'OrderDetail', 'Wishlist', 'Passport', 'GiftCards', 'Bookings', 'Addresses', 'Notifications', 'Settings', 'Password'].map((n) => [n, acc(n)]));
 const M = Object.fromEntries(['Dashboard', 'Analytics', 'Orders', 'Products', 'Collections', 'Categories', 'Inventory', 'Customers', 'ScentPassports', 'GiftCards',
-  'BookingsCalendar', 'BookingManagement', 'Promo', 'Content', 'Homepage', 'UsersRoles', 'Notifications', 'Settings', 'Payments', 'Delivery'].map((n) => [n, adm(n)]));
+  'BookingsCalendar', 'BookingManagement', 'Promo', 'Content', 'Homepage', 'UsersRoles', 'Notifications', 'Settings', 'Payments', 'PaymentTransactions', 'Delivery'].map((n) => [n, adm(n)]));
 
 const POLICIES = ['delivery', 'purchase', 'privacy', 'returns', 'terms', 'gift-card'];
 
@@ -46,6 +49,8 @@ function storeRoutes() {
       <Route path="checkout" element={<Checkout />} />
       <Route path="checkout/success/:number" element={<PaymentResult outcome="success" />} />
       <Route path="checkout/failed/:number" element={<PaymentResult outcome="failed" />} />
+      <Route path="checkout/cancelled/:number" element={<PaymentResult outcome="cancelled" />} />
+      <Route path="checkout/pending/:number" element={<PaymentResult outcome="pending" />} />
       <Route path="maison-de-parfum" element={<ContentPage slug="maison-de-parfum" />} />
       <Route path="architect-of-perfumery" element={<ContentPage slug="architect-of-perfumery" />} />
       <Route path="iaapf" element={<ContentPage slug="iaapf" />} />
@@ -82,14 +87,17 @@ function storeRoutes() {
 const ADMIN_ROUTES = [['', 'Dashboard'], ['analytics', 'Analytics'], ['orders', 'Orders'], ['products', 'Products'], ['collections', 'Collections'], ['categories', 'Categories'],
   ['inventory', 'Inventory'], ['customers', 'Customers'], ['scent-passports', 'ScentPassports'], ['gift-cards', 'GiftCards'], ['bookings-calendar', 'BookingsCalendar'],
   ['bookings', 'BookingManagement'], ['promo', 'Promo'], ['content', 'Content'], ['homepage', 'Homepage'], ['users', 'UsersRoles'], ['notifications', 'Notifications'],
-  ['settings', 'Settings'], ['payments', 'Payments'], ['delivery', 'Delivery']];
+  ['settings', 'Settings'], ['payments', 'Payments'], ['payment-transactions', 'PaymentTransactions'], ['delivery', 'Delivery']];
 
 export default function AppRoutes() {
   return (
     <Suspense fallback={<LoadingState />}>
       <Routes>
         <Route path="/admin/accept-invite/:token" element={<AcceptInvite />} />
+        <Route path="/desktop/login" element={<DesktopLogin />} />
+        <Route path="/admin/site-editor" element={<RequireStaff permission="site_editor.manage"><SiteEditor /></RequireStaff>} />
         <Route path="/admin" element={<RequireStaff><AdminLayout /></RequireStaff>}>
+          <Route path="media" element={<RequireStaff permission="site_editor.manage"><MediaPage /></RequireStaff>} />
           {ADMIN_ROUTES.map(([p, c]) => { const C = M[c]; return p ? <Route key={p} path={p} element={<C />} /> : <Route key="i" index element={<C />} />; })}
         </Route>
         <Route path="/hy" element={<StoreLayout />}>{storeRoutes()}</Route>

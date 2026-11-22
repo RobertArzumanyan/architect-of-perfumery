@@ -22,7 +22,9 @@ async function start({ placeholders = false } = {}) {
   const url = new URL(ADMIN_URL); url.pathname = `/${dbName}`;
   process.env.DATABASE_URL = url.toString();
   process.env.NODE_ENV = 'test';
-  process.env.PAYMENT_SANDBOX_ENABLED = 'true';
+  process.env.PAYMENT_SANDBOX_ENABLED = 'true';   // enables the mock card gateway (never in production)
+  process.env.PAYMENT_CONFIG_KEY = process.env.PAYMENT_CONFIG_KEY || crypto.randomBytes(32).toString('base64');
+  process.env.PAYMENT_HTTP_TIMEOUT_MS = process.env.PAYMENT_HTTP_TIMEOUT_MS || '1500';
   process.env.LOG_LEVEL = 'silent';
 
   const c = new Client({ connectionString: process.env.DATABASE_URL });

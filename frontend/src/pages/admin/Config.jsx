@@ -106,26 +106,7 @@ export function Settings() {
   );
 }
 
-/** A8: toggles and public ids only — secrets live in environment variables, never in the database or this form. */
-export function Payments() {
-  const { data, error, refetch } = useApi('admin:payments', () => adminApi.get('/settings/payments'), { staleMs: 0 });
-  const [err, setErr] = useState(null);
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
-  if (!data) return <LoadingState />;
-  const toggle = async (p, v) => { setErr(null); try { await adminApi.patch(`/settings/payments/${p}`, { is_enabled: v }); refetch(); } catch (e) { setErr(e.message); } };
-  return (
-    <>
-      <AdminHead title="Payment settings" />
-      {err && <Alert>{err}</Alert>}
-      {data.items.map((p) => (
-        <div key={p.provider} className={s.toggleRow}>
-          <div><strong style={{ fontWeight: 500 }}>{p.provider}</strong><p className="muted" style={{ fontSize: 13 }}>{p.ready ? 'Credentials present (environment)' : 'Credentials missing — set them in the server environment'}</p></div>
-          <Checkbox type="toggle" checked={p.is_enabled} onChange={(v) => toggle(p.provider, v)} />
-        </div>
-      ))}
-    </>
-  );
-}
+/* A8 Payment settings moved to ./payments/PaymentsAdmin.jsx (gateway configuration, encrypted credentials, transactions). */
 
 export function Delivery() {
   const { data, error, refetch } = useApi('admin:delivery', () => adminApi.get('/settings/delivery'), { staleMs: 0 });

@@ -24,7 +24,7 @@ export default function Footer() {
   return (
     <>
       {christmas && <Treeline />}
-      <footer className={s.footer}>
+      <footer className={s.footer} data-cms-section="footer">
         <div className={s.footerInner}>
           <div className={s.footerBrand}>
             <img src={christmas ? logoGold : logoWhite} alt="" width="67" height="100" />

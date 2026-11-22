@@ -6,8 +6,9 @@ import s from './account.module.css';
 import { Button, Input, Checkbox, Radio, Alert, LoadingState, ErrorState, Modal } from '../../components/ui';
 import { useApi, setCache } from '../../hooks/useApi';
 import { useForm } from '../../hooks/useForm';
-import { accountApi } from '../../services/endpoints';
+import { accountApi, adminApi } from '../../services/endpoints';
 import { useAuth } from '../../store/AuthContext';
+import { useTheme } from '../../store/ThemeContext';
 import { useI18n } from '../../i18n';
 
 function useSaved() {
@@ -51,7 +52,14 @@ export function Personal() {
 export function Settings() {
   const { t, switchTo } = useI18n();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, can } = useAuth();
+  const { theme, refresh: refreshTheme } = useTheme();
+  // «Ամանորյա առաջարկներ»: for staff allowed to switch the theme (theme.toggle) this toggle IS the global Christmas Mode
+  // (same API as the admin top-bar switch: saved in site_settings, applied to every visitor). For customers it stays
+  // their personal holiday-offers preference — a customer can never change the site's theme.
+  const controlsTheme = can('theme.toggle');
+  const [themeBusy, setThemeBusy] = useState(false);
+  const [themeError, setThemeError] = useState(null);
   const { data, error, refetch } = useApi('account:profile', () => accountApi.profile());
   const [confirm, setConfirm] = useState(false);
   const [pw, setPw] = useState('');
@@ -59,6 +67,11 @@ export function Settings() {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (!data) return <LoadingState />;
   const set = async (patch) => setCache('account:profile', await accountApi.updateSettings(patch));
+  const setChristmas = async (enabled) => {
+    setThemeBusy(true); setThemeError(null);
+    try { await adminApi.put('/settings/christmas-mode', { enabled }); await refreshTheme(); } // applied here at once; other visitors pick it up on their next theme check
+    catch (e) { setThemeError(e.message); } finally { setThemeBusy(false); }
+  };
   const del = async () => {
     setDelError(null);
     try { await accountApi.deleteAccount({ password: pw }); await logout(); navigate('/'); } catch (e) { setDelError(e.message); }
@@ -67,9 +80,13 @@ export function Settings() {
     <>
       <div className={s.toggles}>
         {[['notifyEmail', 'account.notifyEmail'], ['notifySms', 'account.notifySms'], ['newsletter', 'account.newsletter'], ['holidayOffers', 'account.holidayOffers']].map(([k, label]) => (
-          <Checkbox key={k} type="toggle" label={t(label)} checked={data.settings[k]} onChange={(v) => set({ [k]: v })} />
+          k === 'holidayOffers' && controlsTheme
+            ? <Checkbox key={k} type="toggle" label={t(label)} checked={theme === 'christmas'} disabled={themeBusy} onChange={setChristmas} data-testid="christmas-mode-toggle" />
+            : <Checkbox key={k} type="toggle" label={t(label)} checked={data.settings[k]} onChange={(v) => set({ [k]: v })} />
         ))}
       </div>
+      {controlsTheme && <p className="muted" style={{ marginTop: 8, fontSize: 13 }}>{t('account.holidayOffersAdminHint')}</p>}
+      {themeError && <Alert>{themeError}</Alert>}
       <h3 className={s.h2}>{t('account.chooseLanguage')}</h3>
       <div className={s.toggles} role="radiogroup">
         {['hy', 'en'].map((l) => <Radio key={l} name="locale" value={l} checked={data.locale === l} label={l === 'hy' ? 'Հայերեն' : 'English'} onChange={async (v) => { await set({ locale: v }); switchTo(v); }} />)}

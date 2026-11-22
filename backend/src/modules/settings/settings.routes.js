@@ -8,8 +8,15 @@ const { z } = publicApi;
 
 publicApi.get('/bootstrap', { summary: 'Theme, locales, active promotion, delivery methods and gift-wrap options (first call of every client)' },
   async (req, res) => res.json(await service.bootstrap(req.locale)));
-publicApi.get('/theme', { summary: 'Cheap theme poll: { theme, version } (Phase 2 §E.3)', response: z.object({ theme: z.enum(['regular', 'christmas']), version: z.number() }) },
-  async (_req, res) => { const s = await themeCache.current(); res.set('Cache-Control', 'no-store'); res.json({ theme: s.theme, version: s.version }); });
+publicApi.get('/theme', { summary: 'Cheap theme poll: { theme, version, contentVersion } (Phase 2 §E.3; contentVersion = website-editor publishes)', response: z.object({ theme: z.enum(['regular', 'christmas']), version: z.number(), contentVersion: z.number() }) },
+  async (_req, res) => { const s = await themeCache.current(); res.set('Cache-Control', 'no-store'); res.json({ theme: s.theme, version: s.version, contentVersion: s.contentVersion }); });
+publicApi.get('/site-content', { summary: 'Published website-editor overrides for the request locale (never drafts)' }, async (req, res) => {
+  const c = await require('../site-editor/siteEditor.service').publicContent(req.locale);
+  const etag = `"sc-${c.version}-${req.locale}"`;
+  res.set('Cache-Control', 'no-cache'); res.set('ETag', etag); res.set('Vary', 'X-Locale');
+  if (req.get('if-none-match') === etag) return res.status(304).end();
+  res.json(c);
+});
 
 const adminApi = createModuleRouter('Admin · Settings', { mountPath: '/admin/settings' });
 const SettingsPatch = z.object({

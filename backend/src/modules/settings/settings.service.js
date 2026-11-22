@@ -29,12 +29,12 @@ async function bootstrap(locale) {
   const providers = require('../../integrations/payments');
   const payRows = await many(null, 'SELECT provider, is_enabled FROM payment_settings ORDER BY provider');
   const METHOD = { cod: 'cod', idram: 'idram', card_gateway: 'card' };
-  // Shown in 42 Checkout: enabled by the admin (A8) AND credentials present in the environment.
-  const paymentMethods = payRows.filter((r) => METHOD[r.provider]).map((r) => {
+  // Shown in 42 Checkout: enabled by the admin (A8) AND ready (card: an active, verified gateway; idram: credentials).
+  const paymentMethods = await Promise.all(payRows.filter((r) => METHOD[r.provider]).map(async (r) => {
     const method = METHOD[r.provider];
-    const ready = method === 'cod' ? true : Boolean(providers.forMethod(method) && providers.forMethod(method).isConfigured());
+    const ready = method === 'cod' ? true : await providers.isAvailable(providers.forMethod(method)).catch(() => false);
     return { method, enabled: r.is_enabled, available: r.is_enabled && ready };
-  });
+  }));
   return {
     theme, themeVersion: s.theme_version,
     locales: ['en', 'hy'], defaultLocale: 'en',
