@@ -27,16 +27,28 @@ function Option({ checked, onChange, label }) {
 
 function PriceRange({ bounds, value, onChange }) {
   const { t } = useI18n();
-  const min = Number(bounds.min); const max = Math.max(Number(bounds.max), min + 1);
-  const lo = value[0] ?? min; const hi = value[1] ?? max;
+  const min = Number(bounds.min); const max = Number(bounds.max);
+  // All products at one price: there is no range to choose, so no slider (it could not move).
+  if (!(max > min)) return <p className={s.priceLabel}>{formatAmd(min)}</p>;
+  // 1 000 ֏ steps from the lowest price; the slider's own top is rounded UP to the next step so the real highest
+  // price is always reachable (a plain 1 000 grid stopped below e.g. 24 500 ֏ and dropped the most expensive perfume).
+  const STEP = 1000;
+  const top = min + Math.ceil((max - min) / STEP) * STEP;
+  const clamp = (v) => Math.min(max, Math.max(min, v));
+  const lo = clamp(value[0] ?? min); const hi = clamp(value[1] ?? max);
   const pct = (v) => ((v - min) / (max - min)) * 100;
+  const snap = (v) => clamp(Number(v));
+  // The full range means "no price filter".
+  const emit = (a, b) => onChange([a <= min ? undefined : a, b >= max ? undefined : b]);
   return (
     <>
       <div className={s.range}>
         <span className={s.track} />
         <span className={s.fill} style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }} />
-        <input type="range" min={min} max={max} step="1000" value={lo} aria-label={`${t('filter.price')} min`} onChange={(e) => onChange([Math.min(Number(e.target.value), hi), hi])} />
-        <input type="range" min={min} max={max} step="1000" value={hi} aria-label={`${t('filter.price')} max`} onChange={(e) => onChange([lo, Math.max(Number(e.target.value), lo)])} />
+        <input type="range" min={min} max={top} step={STEP} value={lo} aria-label={`${t('filter.price')} min`} style={{ zIndex: lo > (min + max) / 2 ? 2 : 1 }}
+          aria-valuetext={formatAmd(lo)} onChange={(e) => emit(Math.min(snap(e.target.value), hi), hi)} />
+        <input type="range" min={min} max={top} step={STEP} value={hi >= max ? top : hi} aria-label={`${t('filter.price')} max`}
+          aria-valuetext={formatAmd(hi)} onChange={(e) => emit(lo, Math.max(snap(e.target.value), lo))} />
       </div>
       <p className={s.priceLabel}>{formatAmd(lo)} – {formatAmd(hi)}</p>
     </>

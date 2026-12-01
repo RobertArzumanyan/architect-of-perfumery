@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const { withTransaction, one, many, q } = require('../../database/db');
 const generator = require('./slots.generator');
 const outbox = require('../../services/outbox');
+const legal = require('../legal/legal.service');
 const audit = require('../../services/audit');
 const { E } = require('../../utils/errors');
 
@@ -33,7 +34,9 @@ const TRANSITIONS = {
 const serviceByKey = (key) => one(null, `SELECT * FROM booking_services WHERE key = $1 AND is_active`, [key]);
 
 async function services(locale) {
-  return many(null, `SELECT s.key, s.duration_min, s.max_participants, s.price_amd, COALESCE(t.name, te.name) AS name, COALESCE(t.description, te.description) AS description
+  // visit_price_amd arrives with migration 0009; until it has run the service list must still load
+  const price = (await legal.legalTablesReady()) ? 's.visit_price_amd' : 'NULL::int AS visit_price_amd';
+  return many(null, `SELECT s.key, s.duration_min, s.max_participants, s.price_amd, ${price}, s.cancel_window_min, COALESCE(t.name, te.name) AS name, COALESCE(t.description, te.description) AS description
                        FROM booking_services s
                        LEFT JOIN booking_service_translations t ON t.booking_service_id = s.id AND t.locale = $1
                        LEFT JOIN booking_service_translations te ON te.booking_service_id = s.id AND te.locale = 'en'
@@ -89,6 +92,7 @@ async function create(req, b, idempotencyKey) {
     if (b.participants > slot.max_participants) throw E.validation([{ in: 'body', path: 'participants', code: 'too_big', message: `max ${slot.max_participants}` }]);
     if (new Date(slot.starts_at).getTime() <= Date.now() + slot.lead_time_min * 60_000) throw E.conflict('SLOT_TOO_SOON');
     if (slot.price_amd) throw E.unavailable('PREPAID_BOOKING_NOT_ENABLED', { decision: 'D13' }); // prepaid flow awaits D13
+    const accepted = await legal.verifyAcceptance(c, 'booking', b.legal); // Terms + cancellation/privacy policies (current versions)
     // Lock the slot row first: concurrent requests for the same slot are serialised from here on.
     await one(c, 'SELECT id FROM booking_slots WHERE id = $1 FOR UPDATE', [b.slotId]);
     // Same person, same slot, still active → a duplicate (double click in two tabs, resubmitted form…).
@@ -113,6 +117,7 @@ async function create(req, b, idempotencyKey) {
       }
     }
     if (!booking) throw E.unavailable('BOOKING_REF_UNAVAILABLE');
+    await legal.recordAcceptance(c, 'booking', booking.id, accepted, req, booking.email);
     // Admin panel notification (bell + "new bookings" counter) — same transaction, so it exists iff the booking does.
     await q(c, "INSERT INTO admin_notifications (type, payload) VALUES ('booking_created', $1)", [{
       bookingId: booking.id, ref: booking.ref, name: `${booking.first_name} ${booking.last_name}`, phone: booking.phone,
@@ -156,6 +161,9 @@ async function cancel(ref, req, email, actorId = null) {
     await q(c, "UPDATE email_outbox SET status = 'sent', sent_at = now() WHERE dedupe_key = $1 AND status = 'pending'", [`booking_reminder:${b.id}`]); // suppress reminder
     if (actorId) {
       await audit.log(c, { actorId, action: 'booking.status', entity: 'bookings', entityId: b.id, diff: { from: b.status, to: 'cancelled' }, ip: req.ip });
+      // Cancellation Policy §6: the visitor is told by e-mail when the laboratory cancels.
+      await outbox.enqueue(c, { dedupeKey: `booking_cancelled:${b.id}`, to: b.email, template: 'booking_cancelled', locale: b.locale,
+        payload: { ref: b.ref, date: localDate(b.starts_at), time: localTime(b.starts_at) } });
     } else {
       await q(c, "INSERT INTO admin_notifications (type, payload) VALUES ('booking_cancelled_by_customer', $1)", [{ bookingId: b.id, ref: b.ref, name: `${b.first_name} ${b.last_name}`, startsAt: b.starts_at }]);
     }

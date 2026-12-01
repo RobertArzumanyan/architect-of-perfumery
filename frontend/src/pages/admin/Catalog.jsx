@@ -7,7 +7,7 @@ import { adminApi } from '../../services/endpoints';
 import { invalidate } from '../../hooks/useApi';
 
 const trFields = (field, label, type = 'text') => [
-  { name: `tr.hy.${field}`, label: `${label} (HY)`, type }, { name: `tr.en.${field}`, label: `${label} (EN)`, type },
+  { name: `tr.hy.${field}`, label: `${label} (HY)`, type }, { name: `tr.ru.${field}`, label: `${label} (RU)`, type }, { name: `tr.en.${field}`, label: `${label} (EN)`, type },
 ];
 const opts = (...xs) => xs.map((x) => ({ value: x, label: x }));
 
@@ -21,7 +21,7 @@ export const Products = () => (
     fields={[
       { name: 'slug', label: 'Slug' }, { name: 'status', label: 'Status', type: 'select', options: opts('draft', 'active', 'archived') },
       ...trFields('name', 'Անուն'), ...trFields('subtitle', 'Ենթավերնագիր'), ...trFields('card_text', 'Քարտի տող'),
-      { name: 'tr.hy.short_description', label: 'Նկարագրություն (HY)', type: 'textarea', full: true }, { name: 'tr.en.short_description', label: 'Description (EN)', type: 'textarea', full: true },
+      { name: 'tr.hy.short_description', label: 'Նկարագրություն (HY)', type: 'textarea', full: true }, { name: 'tr.ru.short_description', label: 'Описание (RU)', type: 'textarea', full: true }, { name: 'tr.en.short_description', label: 'Description (EN)', type: 'textarea', full: true },
       { name: 'gender', label: 'Gender', type: 'select', options: opts('women', 'men', 'unisex') },
       { name: 'intensity', label: 'Intensity', type: 'select', options: opts('light', 'medium', 'dense') },
       { name: 'concentration', label: 'Concentration', nullable: true },

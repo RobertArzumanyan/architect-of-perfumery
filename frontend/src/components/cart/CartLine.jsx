@@ -7,7 +7,7 @@ import { useCart } from '../../store/CartContext';
 import { useI18n } from '../../i18n';
 import { formatAmd, cx } from '../../utils/format';
 
-const ISSUE_KEY = { INSUFFICIENT_STOCK: 'card.outOfStock', PRODUCT_UNAVAILABLE: 'product.notFound', GIFT_WRAP_UNAVAILABLE: 'checkout.notConfigured' };
+const ISSUE_KEY = { PRICE_NOT_SET: 'cart.notOnSale', INSUFFICIENT_STOCK: 'card.outOfStock', PRODUCT_UNAVAILABLE: 'product.notFound', GIFT_WRAP_UNAVAILABLE: 'checkout.notConfigured' };
 
 export function CartLine({ line, index, page, issues = [], onNavigate }) {
   const { t, href } = useI18n();

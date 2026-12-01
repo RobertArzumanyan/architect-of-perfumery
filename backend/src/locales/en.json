@@ -117,7 +117,22 @@
     "refund_not_supported": "This gateway does not support refunds.",
     "refund_in_progress": "A refund for this payment is already in progress.",
     "refund_rejected": "The bank rejected the refund.",
-    "gateway_config_unavailable": "The gateway configuration is unavailable."
+    "gateway_config_unavailable": "The gateway configuration is unavailable.",
+    "terms_not_published": "Orders cannot be accepted until the Terms and Conditions are published.",
+    "policy_changed": "Our policies were updated. Please review and accept the current version.",
+    "legal_info_missing": "Some business details used by this policy are still missing.",
+    "policy_not_found": "Policy not found.",
+    "policy_not_published": "This policy has not been published yet.",
+    "policy_version_not_found": "This version does not exist.",
+    "draft_not_found": "There is no draft to publish.",
+    "draft_is_only_version": "The draft is the only version and cannot be discarded.",
+    "payment_brand_not_found": "Payment logo not found.",
+    "media_not_found": "Image not found.",
+    "logo_required": "Upload the official logo first.",
+    "price_not_set": "This product is not on sale yet.",
+    "verification_token_invalid": "This confirmation link is not valid.",
+    "verification_token_expired": "This confirmation link has expired. Request a new one.",
+    "verification_resend_too_soon": "Please wait a minute before requesting another e-mail."
   },
   "email": {
     "welcome": {
@@ -159,6 +174,14 @@
     "booking_received": {
       "subject": "We received your booking request ({{ref}})",
       "body": "Thank you! We have received your request to visit the laboratory.\nDate: {{date}}, {{time}}\nParticipants: {{participants}}\nReference: {{ref}}\n\nThe request is pending: we will confirm it shortly."
+    },
+    "booking_cancelled": {
+      "subject": "Your laboratory visit was cancelled ({{ref}})",
+      "body": "We are sorry: your laboratory visit on {{date}} at {{time}} (reference {{ref}}) has been cancelled.\nPlease contact us to choose another time."
+    },
+    "email_verification": {
+      "subject": "Confirm your e-mail address",
+      "body": "Hello {{firstName}},\n\nPlease confirm your e-mail address by opening this link (valid for {{hours}} hours):\n{{url}}\n\nIf you did not create an account, ignore this e-mail."
     }
   }
 }

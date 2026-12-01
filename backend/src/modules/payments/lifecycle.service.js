@@ -45,7 +45,7 @@ function returnUrl(payment) { return `${env.PUBLIC_API_URL}/api/v1/payments/retu
 function callbackUrl(gateway) { return `${env.PUBLIC_API_URL}/api/v1/payments/card/callback/${gateway}`; }
 function resultPageUrl(order, page) {
   const n = encodeURIComponent(String(order.order_number).replace('#', ''));
-  return `${env.PUBLIC_WEB_URL}${order.locale === 'hy' ? '/hy' : ''}/checkout/${page}/${n}`;
+  return `${env.PUBLIC_WEB_URL}${['hy', 'ru'].includes(order.locale) ? `/${order.locale}` : ''}/checkout/${page}/${n}`;
 }
 
 /* ------------------------------------------------------------------ 1. initialisation */

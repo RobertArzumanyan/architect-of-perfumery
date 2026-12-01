@@ -22,7 +22,7 @@ async function create(client, userId, { clientType = 'web', userAgent, ip } = {}
 async function findActive(token) {
   const row = await one(null,
     `SELECT s.sid, s.user_id, s.csrf_token, s.client, s.expires_at,
-            u.id, u.email, u.first_name, u.last_name, u.phone, u.preferred_locale, u.is_active
+            u.id, u.email, u.first_name, u.last_name, u.phone, u.preferred_locale, u.is_active, u.email_verified_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.sid = $1 AND s.expires_at > now() AND u.is_active AND u.anonymized_at IS NULL`, [sha256(token)]);
   if (!row) return null;
@@ -35,7 +35,7 @@ async function findActive(token) {
   q(null, "UPDATE sessions SET last_seen_at = now() WHERE sid = $1 AND last_seen_at < now() - interval '1 minute'", [row.sid]).catch(() => {});
   return {
     session: { sid: row.sid, csrf_token: row.csrf_token, client: row.client },
-    user: { id: row.id, email: row.email, firstName: row.first_name, lastName: row.last_name, phone: row.phone, preferredLocale: row.preferred_locale },
+    user: { id: row.id, email: row.email, firstName: row.first_name, lastName: row.last_name, phone: row.phone, preferredLocale: row.preferred_locale, emailVerified: !!row.email_verified_at },
     permissions: perms.map((p) => p.key),
   };
 }

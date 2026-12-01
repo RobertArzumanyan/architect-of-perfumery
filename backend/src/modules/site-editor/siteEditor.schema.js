@@ -7,14 +7,14 @@
  *   {
  *     v: 1,
  *     text:   { "<locale>|<scope>|<key>": "plain text" },          scope = all | regular | christmas
- *     images: { "<scope>|<assetId>": { src?, alt_hy?, alt_en? } },  assetId = stable asset name ("lab.jpg")
+ *     images: { "<scope>|<assetId>": { src?, alt_hy?, alt_en?, alt_ru? } },  assetId = stable asset name ("lab.jpg")
  *     styles: { "<scope>|<target>": { <prop>: <value> } },          target = text:<key> | img:<assetId> | section:<id>
  *     tokens: { regular: { "--c-primary": "#1f3d2f" }, christmas: {…}, all: {…} }
  *   }
  */
 const { z } = require('zod');
 
-const LOCALES = ['en', 'hy'];
+const LOCALES = ['en', 'hy', 'ru'];
 const SCOPES = ['all', 'regular', 'christmas'];
 const KEY = /^[A-Za-z0-9_.@:\-]{1,160}$/;
 const ASSET = /^[A-Za-z0-9_.\-/]{1,160}$/;
@@ -62,7 +62,7 @@ const document = z.object({
   text: keyed(textKey, z.string().max(5000), 'text').default({}),
   images: keyed(scopedKey(ASSET), z.object({
     src: z.string().regex(MEDIA_URL).optional(),
-    alt_hy: z.string().max(300).optional(), alt_en: z.string().max(300).optional(),
+    alt_hy: z.string().max(300).optional(), alt_en: z.string().max(300).optional(), alt_ru: z.string().max(300).optional(),
   }).strict(), 'image').default({}),
   styles: keyed(scopedKey(/^(text|img|section):[A-Za-z0-9_.@:\-/]{1,160}$/), styleObject, 'style').default({}),
   tokens: z.object({ all: tokenSet.optional(), regular: tokenSet.optional(), christmas: tokenSet.optional() }).strict().default({}),

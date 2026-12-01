@@ -24,10 +24,12 @@ import s from './editor.module.css';
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
 const DEVICES = { desktop: [1440, '🖥', 'Համակարգիչ (1440px)'], tablet: [820, '▭', 'Պլանշետ (820px)'], mobile: [390, '▯', 'Հեռախոս (390px)'] };
 const THEME_LABEL = { regular: 'Սովորական', christmas: 'Ամանորյա' };
-const fullPath = (locale, page) => (locale === 'hy' ? (page === '/' ? '/hy' : `/hy${page}`) : page);
+const PREFIXED = ['hy', 'ru'];
+const fullPath = (locale, page) => (PREFIXED.includes(locale) ? (page === '/' ? `/${locale}` : `/${locale}${page}`) : page);
 const splitPath = (p) => {
   const path = (p || '/').split('?')[0];
-  if (path === '/hy' || path.startsWith('/hy/')) return { locale: 'hy', page: path.slice(3) || '/' };
+  const m = /^\/(hy|ru)(?=\/|$)/.exec(path);
+  if (m) return { locale: m[1], page: path.slice(3) || '/' };
   return { locale: 'en', page: path || '/' };
 };
 const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
@@ -42,9 +44,10 @@ const SHADOWS = [['none', 'Առանց'], ['0 2px 8px rgba(0,0,0,.08)', 'Թեթև
 function dictDefault(locale, key, scope) {
   const d = DICTS[locale] || {};
   if (scope === 'christmas' && d[`${key}@christmas`]) return d[`${key}@christmas`];
-  return d[key] != null ? d[key] : null;
+  if (d[key] != null) return d[key];
+  return locale !== 'en' && DICTS.en[key] != null ? DICTS.en[key] : null; // the storefront's t() falls back to English
 }
-const hasThemeVariant = (key) => !!(DICTS.hy[`${key}@christmas`] || DICTS.en[`${key}@christmas`]);
+const hasThemeVariant = (key) => LOCALES.some(([l]) => !!DICTS[l][`${key}@christmas`]);
 
 export default function SiteEditor() {
   const draft = useDraft();
@@ -379,7 +382,7 @@ function AllTexts({ locale, doc, onPick }) {
     const out = [];
     for (const k of keys) {
       const v = Object.entries(doc.text).find(([dk]) => dk.startsWith(`${locale}|`) && dk.endsWith(`|${k}`));
-      const shown = v ? v[1] : (DICTS[locale][k] ?? '');
+      const shown = v ? v[1] : (DICTS[locale][k] ?? DICTS.en[k] ?? '');
       if (f && !k.toLowerCase().includes(f) && !String(shown).toLowerCase().includes(f) && !String(DICTS.en[k] || '').toLowerCase().includes(f)) continue;
       out.push([k, shown, editedKeys.has(k)]);
       if (out.length >= 300) break;
@@ -457,7 +460,7 @@ function useStyleAccess({ doc, change, sc, sel }) {
 function TextProps({ sel, doc, locale, theme, textScope, setTextScope, styleScope, setStyleScope, sc, change, writeText }) {
   const scope = textScope === 'theme' ? theme : 'all';
   const { bind, has, clear } = useStyleAccess({ doc, change, sc, sel });
-  const isCms = !(sel.id in DICTS.hy) && !(sel.id in DICTS.en);
+  const isCms = !LOCALES.some(([l]) => sel.id in DICTS[l]);
   return (
     <>
       <Group title="Բովանդակություն">
@@ -471,7 +474,7 @@ function TextProps({ sel, doc, locale, theme, textScope, setTextScope, styleScop
               onChange={(v) => writeText(loc, sel.id, v === '' ? null : v, scope)} onReset={() => writeText(loc, sel.id, null, scope)} testid={`text-${loc}`} />
           );
         })}
-        <p className={s.hint}>Հայերեն և անգլերեն տարբերակները անկախ են։ Դատարկ դաշտը նշանակում է կանխադրված տեքստ։{sel.isButton && sel.href ? ` Հղում՝ ${sel.href}` : ''}</p>
+        <p className={s.hint}>Հայերեն, անգլերեն և ռուսերեն տարբերակները անկախ են։ Դատարկ դաշտը նշանակում է կանխադրված տեքստ։{sel.isButton && sel.href ? ` Հղում՝ ${sel.href}` : ''}</p>
       </Group>
       <Group title="Ոճ" extra={has ? <Reset onClick={clear} title="Մաքրել բոլոր ոճերը" /> : null}>
         <ScopeSwitch value={styleScope} onChange={setStyleScope} theme={theme} testid="style-scope" />
@@ -540,6 +543,7 @@ function ImageProps({ sel, doc, locale, theme, styleScope, setStyleScope, sc, ch
         <p className={s.hint}>Ինքնության բանալի՝ <code>{sel.id}</code>։ Նույն ֆայլով բոլոր նկարները փոխվում են միասին։</p>
         <TextField mono={false} label="Alt տեքստ (Հայ)" value={ov.alt_hy || null} fallback={locale === 'hy' ? sel.alt : ''} onChange={(v) => set({ alt_hy: v }, `alt:${key}:hy`)} testid="image-alt-hy" />
         <TextField mono={false} label="Alt text (EN)" value={ov.alt_en || null} fallback={locale === 'en' ? sel.alt : ''} onChange={(v) => set({ alt_en: v }, `alt:${key}:en`)} testid="image-alt-en" />
+        <TextField mono={false} label="Alt text (RU)" value={ov.alt_ru || null} fallback={locale === 'ru' ? sel.alt : ''} onChange={(v) => set({ alt_ru: v }, `alt:${key}:ru`)} testid="image-alt-ru" />
       </Group>
       <Group title="Դասավորություն" extra={has ? <Reset onClick={clear} title="Մաքրել ոճերը" /> : null}>
         <SelectField label="Լրացում (object-fit)" options={FIT} {...bind('objectFit')} />

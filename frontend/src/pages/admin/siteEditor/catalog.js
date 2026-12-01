@@ -2,11 +2,12 @@
 import tokensSource from '../../../styles/tokens.css?raw';
 import en from '../../../i18n/locales/en.json';
 import hy from '../../../i18n/locales/hy.json';
+import ru from '../../../i18n/locales/ru.json';
 
-export const DICTS = { en, hy };
-export const LOCALES = [['hy', 'Հայ'], ['en', 'EN']];
+export const DICTS = { en, hy, ru };
+export const LOCALES = [['hy', 'Հայ'], ['en', 'EN'], ['ru', 'RU']];
 
-/** Public pages that can be previewed and edited (paths without the /hy prefix). */
+/** Public pages that can be previewed and edited (paths without the /hy or /ru prefix). */
 export const PAGES = [
   { group: 'Հիմնական', items: [['/', 'Գլխավոր (Home)'], ['/shop', 'Խանութ (Shop)'], ['/laboratory', 'Լաբորատորիա'], ['/booking', 'Ամրագրում (Booking)'], ['/gift-card', 'Նվեր քարտ']] },
   { group: 'Բովանդակային էջեր', items: [['/maison-de-parfum', 'Maison de Parfum'], ['/architect-of-perfumery', 'Architect of Perfumery'], ['/iaapf', 'IAAPF'], ['/arsenyan', 'Arsenyan']] },

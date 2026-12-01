@@ -44,4 +44,6 @@ module.exports = {
   },
   forgotPassword: async (req, res) => { await service.forgotPassword(req.body, req.locale); res.status(204).end(); },
   resetPassword: async (req, res) => { await service.resetPassword(req.body); res.status(204).end(); },
+  verifyEmail: async (req, res) => res.json(await service.verifyEmail(req.body)),
+  resendVerification: async (req, res) => res.json(await service.resendVerification(req.user.id)),
 };

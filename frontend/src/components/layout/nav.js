@@ -14,4 +14,5 @@ export const FOOTER_SITE = [
   { key: 'nav.iaapf', to: '/iaapf' },
   { key: 'nav.arsenyan', to: '/arsenyan' },
 ];
-export const POLICIES = ['delivery', 'purchase', 'privacy', 'returns', 'terms', 'gift-card'];
+/** Legal policies, in footer order (the footer lists only the published ones — Admin → Legal). */
+export const POLICIES = ['terms', 'privacy', 'personal-data', 'cancellation', 'returns', 'delivery'];

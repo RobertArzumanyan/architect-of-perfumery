@@ -150,8 +150,11 @@ const ctl = (p) => fetch(`${D}${p}`).then((r) => r.json());
   await step('07 a new booking raises a Windows notification; the admin confirms it in the desktop app', async () => {
     const slot = sql("SELECT s.id FROM booking_slots s WHERE s.starts_at > now() + interval '2 days' AND NOT s.is_blocked AND s.booked < s.capacity ORDER BY s.starts_at LIMIT 1");
     const email = `desk.book.${Date.now()}@test.local`;
+    // Published legal policies must be accepted with their current versions (bank VPOS compliance).
+    const policies = (await (await fetch(`${API}/api/v1/public/bootstrap`)).json()).legal.policies;
+    const legal = policies.length ? { legal: { accept: true, versions: Object.fromEntries(policies.map((p) => [p.key, p.version])) } } : {};
     const r = await fetch(`${API}/api/v1/booking/bookings`, { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
-      body: JSON.stringify({ slotId: +slot, participants: 1, firstName: 'Դեսկ', lastName: 'Թեստ', phone: `+3749${String(Date.now()).slice(-7)}`, email }) });
+      body: JSON.stringify({ slotId: +slot, participants: 1, firstName: 'Դեսկ', lastName: 'Թեստ', phone: `+3749${String(Date.now()).slice(-7)}`, email, ...legal }) });
     assert.equal(r.status, 201, await r.text());
     ref = sql(`SELECT ref FROM bookings WHERE email = '${email}'`);
     await ctl('/__test/emit?channel=refresh&payload=1'); // F5 / window focus re-polls the booking counters
@@ -176,6 +179,7 @@ const ctl = (p) => fetch(`${D}${p}`).then((r) => r.json());
 
   /* 9–13 --------------------------------------------------------------- */
   const HEAD = `Desktop վերնագիր ${Date.now() % 10000}`;
+  const HEAD_RU = `Заголовок desktop ${Date.now() % 10000}`;
   await step('09–11 Visual Website Editor inside the desktop app: click heading, change text, live preview', async () => {
     await ctl('/__test/emit?channel=navigate&payload=/admin/site-editor');
     await p.getByTestId('site-editor').waitFor();
@@ -188,6 +192,12 @@ const ctl = (p) => fetch(`${D}${p}`).then((r) => r.json());
     await p.waitForFunction(() => document.querySelector('[data-testid=save-status]')?.dataset.state === 'saved', null, { timeout: 10000 });
     const pub = await (await fetch(`${API}/api/v1/public/site-content?locale=hy`)).text();
     assert.ok(!pub.includes(HEAD), 'draft leaked before publishing');
+    // Russian: the same field group offers RU; the preview language switch offers RU (/ru)
+    await p.getByTestId('text-ru').fill(HEAD_RU);
+    await p.waitForFunction(() => document.querySelector('[data-testid=save-status]')?.dataset.state === 'saved', null, { timeout: 10000 });
+    await p.getByTestId('locale-switch').locator('[data-value=ru]').click();
+    await p.waitForFunction((t) => window.frames['aop-editor-preview']?.location.pathname === '/ru' && window.frames['aop-editor-preview'].document.querySelector('h1')?.textContent === t, HEAD_RU, { timeout: 10000 });
+    await p.getByTestId('locale-switch').locator('[data-value=hy]').click();
     await p.screenshot({ path: `${SHOTS}/desk-10-editor.png` });
   });
   await step('12–13 publish from the desktop app → the public website shows the change', async () => {
@@ -195,6 +205,8 @@ const ctl = (p) => fetch(`${D}${p}`).then((r) => r.json());
     await p.getByTestId('publish-confirm').click(); await p.getByTestId('toast').waitFor();
     const v = await browser.newPage(); await v.goto(`${WEB}/hy`, { waitUntil: 'networkidle' }); await v.waitForTimeout(500);
     assert.equal(await v.locator('h1').first().innerText(), HEAD);
+    await v.goto(`${WEB}/ru`, { waitUntil: 'networkidle' }); await v.waitForTimeout(500);
+    assert.equal(await v.locator('h1').first().innerText(), HEAD_RU);
     await v.close();
     // restore the built-in heading (publish an empty document; history keeps everything)
     const d = JSON.parse(sql('SELECT row_to_json(x) FROM (SELECT version FROM site_editor_draft WHERE id = 1) x'));

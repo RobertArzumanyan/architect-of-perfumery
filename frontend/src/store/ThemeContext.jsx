@@ -22,9 +22,14 @@ export function ThemeProvider({ children }) {
   }, []);
   const location = useLocation();
 
+  // Bootstrap carries localised data (delivery names, policy titles, business address): reload it per language.
+  const lang = location.pathname.startsWith('/admin') ? 'hy' : ((/^\/(hy|ru)(?=\/|$)/.exec(location.pathname) || [null, 'en'])[1]);
   useEffect(() => {
-    publicApi.bootstrap().then((b) => setState((x) => ({ ...x, theme: b.theme, version: b.themeVersion, bootstrap: b }))).catch(() => {});
-  }, []);
+    let alive = true;
+    publicApi.bootstrap().then((b) => alive && setState((x) => ({ ...x, theme: b.theme, version: b.themeVersion, bootstrap: b, bootstrapError: null })))
+      .catch((e) => alive && setState((x) => ({ ...x, bootstrapError: e }))); // pages show an error + retry instead of waiting forever
+    return () => { alive = false; };
+  }, [lang]);
 
   useEffect(() => {
     let alive = true;
@@ -50,7 +55,8 @@ export function ThemeProvider({ children }) {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   /** Re-read bootstrap now (after the admin switch, so the admin sees the change without waiting for the poll). */
-  const refresh = useCallback(() => publicApi.bootstrap().then((b) => setState((x) => ({ ...x, theme: b.theme, version: b.themeVersion, bootstrap: b }))), []);
+  const refresh = useCallback(() => publicApi.bootstrap().then((b) => setState((x) => ({ ...x, theme: b.theme, version: b.themeVersion, bootstrap: b, bootstrapError: null })))
+    .catch((e) => { setState((x) => ({ ...x, bootstrapError: e })); throw e; }), []);
   const value = useMemo(() => ({ ...state, theme, liveTheme: state.theme, previewTheme: forced, refresh }), [state, theme, forced, refresh]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

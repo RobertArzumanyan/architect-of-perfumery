@@ -7,6 +7,7 @@ const settings = require('./modules/settings/settings.routes');
 
 r.use('/auth', require('./modules/auth/auth.routes'));
 r.use('/public', settings.publicRouter);
+r.use('/public/legal', require('./modules/legal/legal.routes').publicRouter);
 r.use('/', require('./modules/catalog/catalog.routes'));
 r.use('/cart', require('./modules/cart/cart.routes'));
 r.use('/checkout', require('./modules/checkout/checkout.routes'));

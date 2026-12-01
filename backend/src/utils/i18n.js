@@ -1,12 +1,13 @@
 'use strict';
 /**
- * Server-side message catalogue for API error messages and emails (en default, hy).
+ * Server-side message catalogue for API error messages and emails (en default, hy, ru).
  * The canonical UI copy lives in the frontend; these strings are system messages.
  * Armenian strings here are part of the EN/HY review sheet (decision D21).
  */
 const catalogue = {
   en: require('../locales/en.json'),
   hy: require('../locales/hy.json'),
+  ru: require('../locales/ru.json'),
 };
 
 function lookup(dict, key) {

@@ -72,7 +72,7 @@ function canonicalHash(obj) {
  * @param opts    { lockInventory: boolean } — true only inside the order transaction (T3)
  */
 async function computeCart(client, input, opts = {}) {
-  const locale = input.locale === 'hy' ? 'hy' : 'en';
+  const locale = ['hy', 'ru'].includes(input.locale) ? input.locale : 'en';
   const issues = [];
   const lines = input.lines || [];
   const variantIds = lines.map((l) => l.variantId);
@@ -93,6 +93,8 @@ async function computeCart(client, input, opts = {}) {
   for (const l of lines) {
     const v = variants.get(l.variantId);
     if (!v || !v.is_active || v.product_status !== 'active') { issues.push({ code: 'PRODUCT_UNAVAILABLE', variantId: l.variantId }); continue; }
+    // A product without an approved price (0 ֏, e.g. a placeholder) can never be sold for free.
+    if (!(v.price_amd > 0)) { issues.push({ code: 'PRICE_NOT_SET', variantId: l.variantId }); continue; }
     let wrapAmd = 0;
     if (l.giftWrapOptionId) {
       const w = wraps.get(l.giftWrapOptionId);

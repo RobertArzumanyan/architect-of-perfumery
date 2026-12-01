@@ -122,7 +122,7 @@ export function Delivery() {
       <DataTable rows={data.giftWrapOptions} columns={[{ key: 'key', label: 'Key' }, { key: 'theme', label: 'Theme' }, { key: 'price_amd', label: 'Գին', render: fmt.amd }, { key: 'is_active', label: 'Ակտիվ', render: fmt.bool }]} />
       {edit && <EntityModal open title={edit.key} onClose={() => { setEdit(null); refetch(); }} initial={edit}
         fields={[{ name: 'price_amd', label: 'Գին (֏)', type: 'amd' }, { name: 'free_from_amd', label: 'Անվճար՝ սկսած (֏)', type: 'amd' }, { name: 'is_active', label: 'Active', type: 'toggle' },
-          { name: 'tr.hy.name', label: 'Անվանում (HY)' }, { name: 'tr.en.name', label: 'Name (EN)' }, { name: 'tr.hy.info', label: 'Տեղեկություն (HY)', nullable: true }, { name: 'tr.en.info', label: 'Info (EN)', nullable: true }]}
+          { name: 'tr.hy.name', label: 'Անվանում (HY)' }, { name: 'tr.ru.name', label: 'Название (RU)' }, { name: 'tr.en.name', label: 'Name (EN)' }, { name: 'tr.hy.info', label: 'Տեղեկություն (HY)', nullable: true }, { name: 'tr.ru.info', label: 'Информация (RU)', nullable: true }, { name: 'tr.en.info', label: 'Info (EN)', nullable: true }]}
         save={(b) => adminApi.patch(`/settings/delivery/${edit.id}`, b)} />}
     </>
   );

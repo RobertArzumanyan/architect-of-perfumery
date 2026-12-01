@@ -20,7 +20,7 @@ const E = {
   forbidden: (code = 'FORBIDDEN', details) => new AppError(403, code, undefined, details),
   notFound: (code = 'NOT_FOUND', details) => new AppError(404, code, undefined, details),
   conflict: (code, details) => new AppError(409, code, undefined, details),
-  tooMany: (code = 'RATE_LIMITED') => new AppError(429, code),
+  tooMany: (code = 'RATE_LIMITED', details) => new AppError(429, code, undefined, details),
   unavailable: (code = 'SERVICE_UNAVAILABLE', details) => new AppError(503, code, undefined, details),
 };
 

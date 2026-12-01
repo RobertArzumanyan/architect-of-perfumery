@@ -18,8 +18,9 @@ const providers = require('../../integrations/payments');
 const outbox = require('../../services/outbox');
 const rules = require('../../services/businessRules');
 const { E } = require('../../utils/errors');
+const legal = require('../legal/legal.service');
 
-const BLOCKING = new Set(['PRODUCT_UNAVAILABLE', 'INSUFFICIENT_STOCK', 'GIFT_WRAP_UNAVAILABLE', 'DELIVERY_METHOD_UNAVAILABLE',
+const BLOCKING = new Set(['PRICE_NOT_SET', 'PRODUCT_UNAVAILABLE', 'INSUFFICIENT_STOCK', 'GIFT_WRAP_UNAVAILABLE', 'DELIVERY_METHOD_UNAVAILABLE',
   'GIFT_CARD_INACTIVE', 'PROMO_CODE_INVALID', 'PROMO_CODE_NOT_STARTED', 'PROMO_CODE_EXPIRED', 'PROMO_CODE_EXHAUSTED',
   'PROMO_CODE_MIN_ORDER', 'PROMO_CODE_NOT_STACKABLE', 'PROMO_CODE_USER_LIMIT']);
 
@@ -50,6 +51,8 @@ async function createOrder(req, body, idempotencyKey) {
   }
 
   const result = await withTransaction(async (c) => {
+    // Terms and Conditions (+ the linked policies) must be accepted at their current published versions (bank VPOS rules).
+    const accepted = await legal.verifyAcceptance(c, 'order', body.legal);
     const { cart } = await cartIdentity.resolve(c, req, { lock: true });
     if (!cart) throw E.badRequest('CART_EMPTY');
     if (cart.promo_code_id) await one(c, 'SELECT id FROM promo_codes WHERE id = $1 FOR UPDATE', [cart.promo_code_id]);
@@ -116,6 +119,7 @@ async function createOrder(req, body, idempotencyKey) {
       await ordersRepo.insertGiftCardLine(c, item.id, gc);
     }
     await ordersRepo.history(c, order.id, null, status, 'customer');
+    await legal.recordAcceptance(c, 'order', order.id, accepted, req, body.email);
 
     let payment = null;
     if (provider || method === 'cod') {

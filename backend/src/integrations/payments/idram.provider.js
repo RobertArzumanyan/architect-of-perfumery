@@ -37,7 +37,7 @@ module.exports = {
       type: 'form_post',
       url: env.IDRAM_PAYMENT_URL,
       fields: {
-        EDP_LANGUAGE: locale === 'hy' ? 'AM' : 'EN',
+        EDP_LANGUAGE: locale === 'hy' ? 'AM' : locale === 'ru' ? 'RU' : 'EN',
         EDP_REC_ACCOUNT: cred.receiverId,
         EDP_DESCRIPTION: `Architect of Perfumery ${order.order_number}`,
         EDP_AMOUNT: String(payment.amount_amd),

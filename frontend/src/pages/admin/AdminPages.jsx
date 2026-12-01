@@ -5,3 +5,4 @@ export { Orders, Customers, GiftCards, Promo } from './Sales';
 export { BookingsCalendar, BookingManagement, ScentPassports } from './Operations';
 export { Content, Homepage, UsersRoles, Notifications, Settings, Delivery } from './Config';
 export { PaymentSettings as Payments, PaymentTransactions } from './payments/PaymentsAdmin';
+export { default as Legal } from './legal/LegalAdmin';

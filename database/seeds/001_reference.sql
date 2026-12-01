@@ -6,7 +6,8 @@ INSERT INTO permissions (key) VALUES
  ('dashboard.view'),('analytics.view'),('orders.manage'),('products.manage'),('catalog.manage'),('inventory.manage'),
  ('customers.view'),('customers.manage'),('passports.manage'),('bookings.manage'),('giftcards.manage'),
  ('promotions.manage'),('content.manage'),('theme.toggle'),('notifications.manage'),('settings.manage'),
- ('payments.manage'),('payments.view'),('delivery.manage'),('users.manage'),('site_editor.manage')
+ ('payments.manage'),('payments.view'),('delivery.manage'),('users.manage'),('site_editor.manage'),
+ ('legal.manage'),('legal.publish')
 ON CONFLICT (key) DO NOTHING;
 
 INSERT INTO roles (key, name, is_system) VALUES ('administrator','Administrator',true), ('editor','Editor',true)
@@ -53,7 +54,8 @@ ON CONFLICT (key) DO NOTHING;
 INSERT INTO delivery_method_translations (delivery_method_id, locale, name)
 SELECT d.id, t.locale, t.name FROM delivery_methods d JOIN (VALUES
  ('standard','hy','Ստանդարտ առաքում'), ('standard','en','Standard delivery'),
- ('pickup','hy','Ինքնաառաքում խանութից'), ('pickup','en','Pickup from the store')) t(key, locale, name) ON t.key = d.key
+ ('pickup','hy','Ինքնաառաքում խանութից'), ('pickup','en','Pickup from the store'),
+ ('standard','ru','Стандартная доставка'), ('pickup','ru','Самовывоз из магазина')) t(key, locale, name) ON t.key = d.key
 ON CONFLICT DO NOTHING;
 
 -- ---------- Payment methods (Figma 42 / A8). Online methods stay disabled until credentials exist. ----------
@@ -66,11 +68,11 @@ INSERT INTO gift_wrap_options (key, price_amd, theme, sort) VALUES
 ON CONFLICT (key) DO NOTHING;
 INSERT INTO gift_wrap_option_translations (gift_wrap_option_id, locale, name)
 SELECT g.id, t.locale, t.name FROM gift_wrap_options g JOIN (VALUES
- ('standard','hy','Նվերի փաթեթավորում'), ('standard','en','Gift wrapping'),
- ('gold_stars','hy','Ոսկե աստղեր'), ('gold_stars','en','Gold stars'),
- ('snowflakes','hy','Ձյան փաթիլներ'), ('snowflakes','en','Snowflakes'),
- ('fir','hy','Եղևնի'), ('fir','en','Fir'),
- ('gold_dots','hy','Ոսկե կետեր'), ('gold_dots','en','Gold dots')) t(key, locale, name) ON t.key = g.key
+ ('standard','hy','Նվերի փաթեթավորում'), ('standard','en','Gift wrapping'), ('standard','ru','Подарочная упаковка'),
+ ('gold_stars','hy','Ոսկե աստղեր'), ('gold_stars','en','Gold stars'), ('gold_stars','ru','Золотые звёзды'),
+ ('snowflakes','hy','Ձյան փաթիլներ'), ('snowflakes','en','Snowflakes'), ('snowflakes','ru','Снежинки'),
+ ('fir','hy','Եղևնի'), ('fir','en','Fir'), ('fir','ru','Ель'),
+ ('gold_dots','hy','Ոսկե կետեր'), ('gold_dots','en','Gold dots'), ('gold_dots','ru','Золотые точки')) t(key, locale, name) ON t.key = g.key
 ON CONFLICT DO NOTHING;
 
 -- ---------- Gift-card designs (Figma 22 Regular: Green/Wood/White; Christmas 22 + home 09: Gold/Burgundy/Emerald/Snow) ----------
@@ -114,7 +116,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO booking_services (key, duration_min, default_capacity, max_participants) VALUES ('lab_visit', 90, 4, 4)
 ON CONFLICT (key) DO NOTHING;
 INSERT INTO booking_service_translations (booking_service_id, locale, name)
-SELECT s.id, t.locale, t.name FROM booking_services s JOIN (VALUES ('lab_visit','hy','Լաբորատորիա'),('lab_visit','en','Laboratory')) t(key, locale, name) ON t.key = s.key
+SELECT s.id, t.locale, t.name FROM booking_services s JOIN (VALUES ('lab_visit','hy','Լաբորատորիա'),('lab_visit','en','Laboratory'),('lab_visit','ru','Посещение парфюмерной лаборатории')) t(key, locale, name) ON t.key = s.key
 ON CONFLICT DO NOTHING;
 INSERT INTO booking_availability_rules (service_id, weekday, start_time, end_time, slot_minutes)
 SELECT s.id, d, '10:00', '20:30', 90 FROM booking_services s CROSS JOIN generate_series(1,6) d

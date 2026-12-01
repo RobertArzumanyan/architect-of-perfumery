@@ -11,7 +11,7 @@ import { useCart } from '../../store/CartContext';
 import { useI18n } from '../../i18n';
 
 /** Checkout is blocked while a line cannot be fulfilled (server issues list). */
-const busyCart = (cart) => cart.issues.some((i) => i.code === 'INSUFFICIENT_STOCK' || i.code === 'PRODUCT_UNAVAILABLE');
+const busyCart = (cart) => cart.issues.some((i) => i.code === 'INSUFFICIENT_STOCK' || i.code === 'PRODUCT_UNAVAILABLE' || i.code === 'PRICE_NOT_SET');
 
 export default function Cart() {
   const { t, href } = useI18n();

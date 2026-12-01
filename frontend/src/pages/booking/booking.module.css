@@ -175,8 +175,8 @@
   .bandHead { padding-top: 56px; padding-bottom: 48px; }
   .bandTitle { font-size: 40px; line-height: 48px; }
   .wrap { padding-top: 32px; padding-bottom: 80px; }
-  .layout { grid-template-columns: 1fr; }
-  .aside { position: static; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .aside { position: static; min-width: 0; }
   .stepLabel { font-size: 12px; }
 }
 @media (max-width: 600px) {

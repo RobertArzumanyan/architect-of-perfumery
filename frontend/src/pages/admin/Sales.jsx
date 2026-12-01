@@ -115,10 +115,10 @@ const PROMO_FIELDS = [
   { name: 'out_of_stock_behaviour', label: 'Out of stock', type: 'select', options: [{ value: 'no_gift', label: 'No gift' }, { value: 'substitute', label: 'Substitute' }] },
   { name: 'max_free_per_order', label: 'Max free / order', type: 'number' }, { name: 'repeatable', label: 'Repeatable', type: 'toggle' },
   { name: 'stack_with_promo_codes', label: 'Stack with promo codes', type: 'toggle' }, { name: 'is_enabled', label: 'Enabled', type: 'toggle' },
-  { name: 'tr.hy.title', label: 'Վերնագիր (HY)' }, { name: 'tr.en.title', label: 'Title (EN)' },
-  { name: 'tr.hy.banner_text_locked', label: 'Banner — locked (HY)' }, { name: 'tr.en.banner_text_locked', label: 'Banner — locked (EN)' },
-  { name: 'tr.hy.banner_text_unlocked', label: 'Banner — unlocked (HY)' }, { name: 'tr.en.banner_text_unlocked', label: 'Banner — unlocked (EN)' },
-  { name: 'tr.hy.terms_text', label: 'Պայմաններ (HY)', type: 'textarea', full: true }, { name: 'tr.en.terms_text', label: 'Terms (EN)', type: 'textarea', full: true },
+  { name: 'tr.hy.title', label: 'Վերնագիր (HY)' }, { name: 'tr.ru.title', label: 'Заголовок (RU)' }, { name: 'tr.en.title', label: 'Title (EN)' },
+  { name: 'tr.hy.banner_text_locked', label: 'Banner — locked (HY)' }, { name: 'tr.ru.banner_text_locked', label: 'Banner — locked (RU)' }, { name: 'tr.en.banner_text_locked', label: 'Banner — locked (EN)' },
+  { name: 'tr.hy.banner_text_unlocked', label: 'Banner — unlocked (HY)' }, { name: 'tr.ru.banner_text_unlocked', label: 'Banner — unlocked (RU)' }, { name: 'tr.en.banner_text_unlocked', label: 'Banner — unlocked (EN)' },
+  { name: 'tr.hy.terms_text', label: 'Պայմաններ (HY)', type: 'textarea', full: true }, { name: 'tr.ru.terms_text', label: 'Условия (RU)', type: 'textarea', full: true }, { name: 'tr.en.terms_text', label: 'Terms (EN)', type: 'textarea', full: true },
 ];
 
 function Promotions() {

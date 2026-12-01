@@ -1,5 +1,5 @@
 /** 12 Shop All Perfumes / 13 Gift Unlocked — query state lives in the URL so results are shareable and back-button safe. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import s from './shop.module.css';
 import FilterPanel from './FilterPanel';
@@ -28,6 +28,9 @@ export default function Shop() {
   const { cart } = useCart();
   const [drawer, setDrawer] = useState(false);
   const [q, setQ] = useState(params.get('q') || '');
+  // Keep the search box in step with the URL (Clear filters, back / forward, links).
+  const urlQ = params.get('q') || '';
+  useEffect(() => { setQ(urlQ); }, [urlQ]);
   const filters = useMemo(() => readFilters(params), [params]);
   const tag = params.get('tag') || '';
   const sort = params.get('sort') || 'newest';
@@ -50,15 +53,17 @@ export default function Shop() {
   return (
     <>
       <Seo title={t('shop.title')} />
-      <PageTitle eyebrow={t('shop.eyebrow')} title={t('shop.title')} text={t('shop.subtitle')} />
+      <PageTitle eyebrow={t('shop.eyebrow')} title={t('shop.title')} text={t('shop.subtitle') !== 'shop.subtitle' ? t('shop.subtitle') : undefined} />
       <div className={`container ${s.wrap}`}>
         <div className={s.toolbar}>
           <form className={s.search} role="search" onSubmit={(e) => { e.preventDefault(); update({ q: q.trim() }); }}>
             <Icon name="search" />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('shop.search')} aria-label={t('shop.search')} />
+            <input type="search" value={q} placeholder={t('shop.search')} aria-label={t('shop.search')}
+              onChange={(e) => { setQ(e.target.value); if (!e.target.value.trim() && urlQ) update({ q: '' }); }} />
           </form>
           <div className={s.pills} role="group">
-            <Pill active={!tag} onClick={() => update({ tag: '' })}>{t('shop.all')}</Pill>
+            {/* "All" also applies what is in the search box, so an emptied box shows the whole catalog. */}
+            <Pill active={!tag} onClick={() => update({ tag: '', q: q.trim() })}>{t('shop.all')}</Pill>
             <Pill active={tag === 'new'} onClick={() => update({ tag: 'new' })}>{t('shop.new')}</Pill>
             <Pill active={tag === 'bestseller'} onClick={() => update({ tag: 'bestseller' })}>{t('shop.bestseller')}</Pill>
           </div>

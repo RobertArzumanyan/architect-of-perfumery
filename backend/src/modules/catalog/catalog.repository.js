@@ -49,7 +49,7 @@ const BASE = (locale) => `
 async function listProducts(filters, locale, opts) {
   const params = [];
   const where = buildFilters(filters, params, opts);
-  const loc = locale === 'hy' ? 'hy' : 'en';
+  const loc = ['hy', 'ru'].includes(locale) ? locale : 'en';
   const total = await one(null, `SELECT COUNT(*)::int AS n ${BASE(loc)} WHERE ${where}`, params);
   params.push(filters.page_size, (filters.page - 1) * filters.page_size);
   const rows = await many(null, `
@@ -61,7 +61,7 @@ async function listProducts(filters, locale, opts) {
 }
 
 async function facets(locale, opts) {
-  const loc = locale === 'hy' ? 'hy' : 'en';
+  const loc = ['hy', 'ru'].includes(locale) ? locale : 'en';
   const ph = opts.includePlaceholders ? 'true' : 'NOT p.is_placeholder';
   const [collections, categories, families, notes, price] = await Promise.all([
     many(null, `SELECT c.slug, COALESCE(t.name, te.name) AS name, COUNT(DISTINCT p.id)::int AS count
@@ -108,7 +108,7 @@ const imagesFor = (productIds, locale) => many(null, `
    WHERE pi.product_id = ANY($1) ORDER BY pi.product_id, pi.sort, pi.id`, [productIds, locale]);
 
 async function productBySlug(slug, locale, opts) {
-  const loc = locale === 'hy' ? 'hy' : 'en';
+  const loc = ['hy', 'ru'].includes(locale) ? locale : 'en';
   return one(null, `
     SELECT p.*, ${NAME('t', loc)} AS name, COALESCE(t.subtitle, te.subtitle) AS subtitle, COALESCE(t.card_text, te.card_text) AS card_text,
            COALESCE(t.short_description, te.short_description) AS short_description,
@@ -152,7 +152,7 @@ const wishlistedSet = async (userId, productIds) => {
 };
 
 async function cardRowsByIds(ids, locale) {
-  const loc = locale === 'hy' ? 'hy' : 'en';
+  const loc = ['hy', 'ru'].includes(locale) ? locale : 'en';
   return many(null, `
     SELECT p.id, p.slug, ${NAME('t', loc)} AS name, COALESCE(t.subtitle, te.subtitle) AS subtitle, COALESCE(t.card_text, te.card_text) AS card_text,
            pv.min_price, pv.max_price, p.is_new, p.is_bestseller, p.is_gift_suggestion, p.is_placeholder

@@ -22,7 +22,7 @@ function register(api, { upload }) {
     SELECT t.id, t.key, t.channel, t.is_active, COALESCE(json_object_agg(x.locale, json_build_object('subject', x.subject, 'body', x.body)) FILTER (WHERE x.locale IS NOT NULL), '{}') AS translations
       FROM notification_templates t LEFT JOIN notification_template_translations x ON x.template_id = t.id GROUP BY t.id ORDER BY t.key`) }));
   api.patch('/notification-templates/:id', { summary: 'Edit a template', auth: N, params: idParam,
-    body: z.object({ is_active: z.boolean().optional(), translations: z.object({ en: z.object({ subject: z.string().max(200).optional(), body: z.string().max(20000) }).optional(), hy: z.object({ subject: z.string().max(200).optional(), body: z.string().max(20000) }).optional() }).optional() }) }, async (req, res) => {
+    body: z.object({ is_active: z.boolean().optional(), translations: z.object({ en: z.object({ subject: z.string().max(200).optional(), body: z.string().max(20000) }).optional(), hy: z.object({ subject: z.string().max(200).optional(), body: z.string().max(20000) }).optional(), ru: z.object({ subject: z.string().max(200).optional(), body: z.string().max(20000) }).optional() }).optional() }) }, async (req, res) => {
     await withTransaction(async (c) => {
       if (req.body.is_active != null) await q(c, 'UPDATE notification_templates SET is_active = $2 WHERE id = $1', [req.params.id, req.body.is_active]);
       for (const [l, t] of Object.entries(req.body.translations || {})) if (t) await q(c, `INSERT INTO notification_template_translations (template_id, locale, subject, body) VALUES ($1,$2,$3,$4)
@@ -60,7 +60,7 @@ function register(api, { upload }) {
   }));
   api.patch('/settings/delivery/:id', { summary: 'A9 Edit delivery price / free-delivery threshold / active', auth: D, params: idParam,
     body: z.object({ price_amd: z.number().int().min(0).optional(), free_from_amd: z.number().int().min(0).nullable().optional(), is_active: z.boolean().optional(),
-      translations: z.object({ en: z.object({ name: z.string(), info: z.string().nullable().optional() }).optional(), hy: z.object({ name: z.string(), info: z.string().nullable().optional() }).optional() }).optional() }) }, async (req, res) => {
+      translations: z.object({ en: z.object({ name: z.string(), info: z.string().nullable().optional() }).optional(), hy: z.object({ name: z.string(), info: z.string().nullable().optional() }).optional(), ru: z.object({ name: z.string(), info: z.string().nullable().optional() }).optional() }).optional() }) }, async (req, res) => {
     const r = await withTransaction(async (c) => {
       const d = await one(c, `UPDATE delivery_methods SET price_amd = COALESCE($2, price_amd), free_from_amd = CASE WHEN $3::boolean THEN $4 ELSE free_from_amd END,
                                 is_active = COALESCE($5, is_active) WHERE id = $1 RETURNING *`, [req.params.id, req.body.price_amd ?? null, 'free_from_amd' in req.body, req.body.free_from_amd ?? null, req.body.is_active ?? null]);

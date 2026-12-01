@@ -1,0 +1,15 @@
+/* Legal consent, policy links and payment logos — same palette and type scale as checkout / booking. */
+.link { color: var(--c-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.link:hover { color: var(--c-primary); }
+.consent { margin-top: 20px; padding: 14px 16px; background: var(--c-surface-alt, #f7f5f0); font-size: 13px; line-height: 20px; color: var(--c-muted); }
+.consent label { align-items: flex-start; }
+.consentError { outline: 1px solid var(--c-danger, #a3332b); }
+.error { margin-top: 8px; color: var(--c-danger, #a3332b); font-size: 13px; line-height: 18px; }
+.logos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.logos ul { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.logos li { display: flex; align-items: center; justify-content: center; height: 32px; min-width: 48px; padding: 4px 8px; background: #fff; border: 1px solid var(--c-line, #e5e0d6); border-radius: 4px; }
+.logos img { max-height: 22px; max-width: 72px; object-fit: contain; display: block; }
+.logosDark li { border-color: transparent; }
+.logosLabel { font-size: 12px; letter-spacing: 1px; color: var(--c-muted); }
+.logosDark .logosLabel { color: var(--c-on-dark-muted); }
+.consent label > span:last-child { white-space: normal; min-width: 0; overflow-wrap: anywhere; }

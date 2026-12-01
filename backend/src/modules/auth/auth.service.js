@@ -19,7 +19,62 @@ async function register(input, ctx) {
     const user = await repo.insertUser(c, { ...input, passwordHash, locale: input.locale || ctx.locale });
     const s = await sessions.create(c, user.id, ctx);
     await outbox.enqueue(c, { dedupeKey: `welcome:${user.id}`, to: user.email, template: 'welcome', locale: user.preferred_locale, payload: { firstName: user.first_name } });
+    await sendVerification(c, user);
     return { user, ...s };
+  });
+}
+
+/* ---------------------------------------------------------------- e-mail verification */
+const VERIFY_HOURS = 24;
+const RESEND_SECONDS = 60;
+const localePath = (l) => (['hy', 'ru'].includes(l) ? `/${l}` : '');
+
+/** Issues a fresh link (older unused links of this user stop working) and queues the e-mail via the outbox. */
+async function sendVerification(c, user) {
+  const token = randomToken(32);
+  await c.query("UPDATE email_verifications SET expires_at = LEAST(expires_at, now()) WHERE user_id = $1 AND used_at IS NULL", [user.id]);
+  await c.query(`INSERT INTO email_verifications (user_id, email, token_hash, expires_at) VALUES ($1, $2, $3, now() + interval '${VERIFY_HOURS} hours')`,
+    [user.id, user.email, sha256(token)]);
+  await outbox.enqueue(c, {
+    dedupeKey: `email_verification:${sha256(token)}`, to: user.email, template: 'email_verification', locale: user.preferred_locale,
+    payload: { firstName: user.first_name, url: `${env.PUBLIC_WEB_URL}${localePath(user.preferred_locale)}/verify-email/${token}`, hours: VERIFY_HOURS },
+  });
+}
+
+/**
+ * Opens a verification link. Result: 'verified' | 'already_verified'. A used link of a verified account answers
+ * 'already_verified' (opening it twice is harmless); unknown links → 400 VERIFICATION_TOKEN_INVALID; expired or
+ * replaced links → 400 VERIFICATION_TOKEN_EXPIRED; a link for an address the account no longer uses is invalid.
+ */
+async function verifyEmail({ token }) {
+  return withTransaction(async (c) => {
+    const v = await one(c, `SELECT ev.*, u.email AS current_email, u.email_verified_at FROM email_verifications ev
+                              JOIN users u ON u.id = ev.user_id WHERE ev.token_hash = $1 FOR UPDATE OF ev`, [sha256(token)]);
+    if (!v || String(v.email).toLowerCase() !== String(v.current_email).toLowerCase()) throw E.badRequest('VERIFICATION_TOKEN_INVALID');
+    if (v.used_at) {
+      if (v.email_verified_at) return { status: 'already_verified' };
+      throw E.badRequest('VERIFICATION_TOKEN_INVALID');
+    }
+    if (new Date(v.expires_at) <= new Date()) {
+      if (v.email_verified_at) return { status: 'already_verified' };
+      throw E.badRequest('VERIFICATION_TOKEN_EXPIRED');
+    }
+    await c.query('UPDATE email_verifications SET used_at = now() WHERE id = $1', [v.id]);
+    const u = await one(c, 'UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1 RETURNING email_verified_at', [v.user_id]);
+    return { status: 'verified', verifiedAt: u.email_verified_at };
+  });
+}
+
+/** Signed-in user asks for a new link; at most one per minute (plus the auth rate limiter on the route). */
+async function resendVerification(userId) {
+  return withTransaction(async (c) => {
+    const user = await one(c, 'SELECT id, email, first_name, preferred_locale, email_verified_at FROM users WHERE id = $1 FOR UPDATE', [userId]);
+    if (user.email_verified_at) return { status: 'already_verified' };
+    const last = await one(c, 'SELECT created_at FROM email_verifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1', [userId]);
+    const wait = last ? RESEND_SECONDS - Math.floor((Date.now() - new Date(last.created_at).getTime()) / 1000) : 0;
+    if (wait > 0) throw E.tooMany('VERIFICATION_RESEND_TOO_SOON', { retryAfter: wait });
+    await sendVerification(c, user);
+    return { status: 'sent' };
   });
 }
 
@@ -90,4 +145,4 @@ async function acceptInvite({ token, password: pw, firstName, lastName }, ctx) {
   });
 }
 
-module.exports = { register, login, forgotPassword, resetPassword, acceptInvite };
+module.exports = { register, login, forgotPassword, resetPassword, acceptInvite, verifyEmail, resendVerification };

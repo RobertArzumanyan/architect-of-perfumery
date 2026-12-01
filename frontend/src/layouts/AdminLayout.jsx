@@ -21,6 +21,7 @@ export const ADMIN_NAV = [
   ['promo', 'Discounts / Promo', 'promotions.manage'], ['site-editor', 'Կայքի խմբագրիչ', 'site_editor.manage'], ['media', 'Մեդիա գրադարան', 'site_editor.manage'], ['content', 'Content', 'content.manage'], ['homepage', 'Homepage', 'content.manage'],
   ['users', 'Users & Roles', 'users.manage'], ['notifications', 'Notifications', 'notifications.manage'], ['settings', 'Settings', 'settings.manage'],
   ['payments', 'Payment settings', 'payments.manage'], ['payment-transactions', 'Payment transactions', 'payments.view'], ['delivery', 'Delivery settings', 'delivery.manage'],
+  ['legal', 'Իրավական էջեր', 'legal.manage'],
 ];
 
 function ChristmasSwitch() {

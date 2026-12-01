@@ -1,22 +1,31 @@
 /**
- * First-party i18n (ADR-002). English is the default; Armenian lives under the /hy URL prefix
- * (Phase 2 §F). Keys may have a theme-specific variant "key@christmas" that wins in Christmas Mode.
+ * First-party i18n (ADR-002). English is the default; Armenian lives under the /hy URL prefix and Russian under
+ * /ru (Phase 2 §F; Russian added for the bank's merchant requirements). Keys may have a theme-specific variant
+ * "key@christmas" that wins in Christmas Mode.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import en from './locales/en.json';
 import hy from './locales/hy.json';
+import ru from './locales/ru.json';
 import { setRequestLocale } from '../services/http';
 import { useSiteContent } from '../cms/SiteContent';
 
-const DICTS = { en, hy };
-export const LOCALES = ['en', 'hy'];
+const DICTS = { en, hy, ru };
+export const LOCALES = ['en', 'hy', 'ru'];
+const PREFIXED = ['hy', 'ru'];
 const STORAGE_KEY = 'aop_locale';
 const I18nContext = createContext(null);
 
-/** /hy… = Armenian storefront; the admin (Figma 90–B1) is Armenian-only, so /admin… is 'hy' too. */
-export function localeFromPath(pathname) { return pathname === '/hy' || pathname.startsWith('/hy/') || pathname.startsWith('/admin') ? 'hy' : 'en'; }
-export function stripLocale(pathname) { return pathname.replace(/^\/hy(?=\/|$)/, '') || '/'; }
+/** /hy… = Armenian, /ru… = Russian storefront; the admin (Figma 90–B1) is Armenian-only, so /admin… is 'hy' too. */
+export function localeFromPath(pathname) {
+  if (pathname.startsWith('/admin')) return 'hy';
+  const m = /^\/(hy|ru)(?=\/|$)/.exec(pathname);
+  return m ? m[1] : 'en';
+}
+export function stripLocale(pathname) { return pathname.replace(/^\/(hy|ru)(?=\/|$)/, '') || '/'; }
+/** "/shop" → "/ru/shop" for a prefixed locale. */
+export const withLocale = (locale, path) => (PREFIXED.includes(locale) ? `/${locale}${path === '/' ? '' : path}` : path);
 
 export function I18nProvider({ theme = 'regular', children }) {
   const location = useLocation();
@@ -27,8 +36,8 @@ export function I18nProvider({ theme = 'regular', children }) {
   useEffect(() => {
     let saved = null;
     try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* storage unavailable */ }
-    if (saved === 'hy' && locale === 'en' && !sessionStorage.getItem('aop_locale_checked')) {
-      navigate(`/hy${location.pathname === '/' ? '' : location.pathname}${location.search}`, { replace: true });
+    if (PREFIXED.includes(saved) && locale === 'en' && !sessionStorage.getItem('aop_locale_checked')) {
+      navigate(`${withLocale(saved, location.pathname)}${location.search}`, { replace: true });
     }
     try { sessionStorage.setItem('aop_locale_checked', '1'); } catch { /* ignore */ }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,13 +58,13 @@ export function I18nProvider({ theme = 'regular', children }) {
     return content ? content.decorate(key, s, def) : s;
   }, [locale, theme, content]);
 
-  /** Localised internal href: "/shop" → "/hy/shop" in Armenian. */
-  const href = useCallback((path) => (locale === 'hy' ? `/hy${path === '/' ? '' : path}` : path), [locale]);
+  /** Localised internal href: "/shop" → "/hy/shop" in Armenian, "/ru/shop" in Russian. */
+  const href = useCallback((path) => withLocale(locale, path), [locale]);
 
   const switchTo = useCallback((next) => {
     try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
     const base = stripLocale(location.pathname);
-    navigate(`${next === 'hy' ? `/hy${base === '/' ? '' : base}` : base}${location.search}`);
+    navigate(`${withLocale(next, base)}${location.search}`);
   }, [location.pathname, location.search, navigate]);
 
   const value = useMemo(() => ({ locale, t, href, switchTo }), [locale, t, href, switchTo]);
@@ -64,5 +73,5 @@ export function I18nProvider({ theme = 'regular', children }) {
 
 export const useI18n = () => useContext(I18nContext);
 
-/** Content from the API arrives already localised; this picks a field from { en, hy } objects when needed. */
-export const pick = (obj, locale) => (obj && typeof obj === 'object' && ('en' in obj || 'hy' in obj) ? obj[locale] ?? obj.en : obj);
+/** Content from the API arrives already localised; this picks a field from { en, hy, ru } objects when needed. */
+export const pick = (obj, locale) => (obj && typeof obj === 'object' && ('en' in obj || 'hy' in obj || 'ru' in obj) ? obj[locale] ?? obj.en : obj);

@@ -36,6 +36,7 @@ const jobs = [
     await pool.query("DELETE FROM idempotency_keys WHERE created_at < now() - interval '7 days'");
     await pool.query("DELETE FROM carts WHERE expires_at < now() AND user_id IS NULL");
     await pool.query("DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'");
+    await pool.query("DELETE FROM email_verifications WHERE expires_at < now() - interval '30 days'").catch(() => {});
   }) },
   { name: 'integrity', every: 24 * 3600_000, run: () => singleton(LOCKS.integrity, async () => {
     const r = await integrity.run();

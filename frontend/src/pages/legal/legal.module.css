@@ -1,0 +1,38 @@
+/* Policy + contact pages — Figma 60–65 policy layout (TOC column + 720 px reading column), readable on mobile. */
+.page { display: grid; grid-template-columns: minmax(0, 388fr) minmax(0, 720fr); padding-top: 36px; padding-bottom: 90px; }
+.toc { position: sticky; top: 120px; align-self: start; padding-top: 10px; padding-right: 32px; }
+.toc p { font-weight: 500; font-size: 14px; line-height: 16px; }
+.toc ol, .toc ul { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.toc a { font-size: 14px; line-height: 18px; color: var(--c-muted); }
+.toc a:hover { color: var(--c-primary); }
+.tocOther { margin-top: 36px; }
+.body { min-width: 0; }
+.body section { padding-top: 24px; }
+.body h2 { font-size: 24px; line-height: 30px; color: var(--c-text); scroll-margin-top: 120px; }
+.body p, .body li { font-size: 15px; line-height: 24px; color: var(--c-muted); overflow-wrap: anywhere; }
+.body p { margin-top: 12px; white-space: pre-line; }
+.summary { font-size: 17px !important; line-height: 27px !important; color: var(--c-text) !important; }
+.list { margin-top: 12px; padding-left: 20px; list-style: disc; display: flex; flex-direction: column; gap: 6px; }
+.notice { padding: 15px 16px; background: var(--c-surface-alt, #f7f5f0); font-size: 13px; line-height: 20px; color: var(--c-text); }
+.notice a { text-decoration: underline; }
+.page > .notice { grid-column: 1 / -1; }
+
+/* Contact page */
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px 56px; padding-top: 48px; padding-bottom: 90px; }
+.block h2 { font-size: 13px; letter-spacing: 2px; font-weight: 500; color: var(--c-muted); text-transform: uppercase; }
+.block dl { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.block dt { font-size: 12px; line-height: 14px; color: var(--c-muted); }
+.block dd { margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--c-text); overflow-wrap: anywhere; white-space: pre-line; }
+.block dd a { text-decoration: underline; text-underline-offset: 2px; }
+.block ul { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.block ul a { text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 1023px) {
+  .page { grid-template-columns: minmax(0, 1fr); padding-top: 24px; padding-bottom: 64px; }
+  .toc { position: static; padding-right: 0; border-bottom: 1px solid var(--c-line); padding-bottom: 20px; }
+  .toc ol { display: none; } /* mobile Figma 60: no table of contents; the other policies stay listed */
+  .toc > p:first-child { display: none; }
+  .tocOther { margin-top: 0; }
+  .body h2 { font-size: 20px; line-height: 26px; }
+  .contact { padding-top: 32px; padding-bottom: 64px; gap: 32px; }
+}

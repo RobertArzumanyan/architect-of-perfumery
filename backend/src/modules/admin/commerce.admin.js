@@ -21,7 +21,7 @@ const promoBody = z.object({
   max_free_per_order: z.number().int().min(1).nullable().optional(),
   gift_selection_rule: z.enum(['cheapest_in_cart', 'cheapest_in_group', 'designated']).default('cheapest_in_group'),
   out_of_stock_behaviour: z.enum(['substitute', 'no_gift']).default('no_gift'), stack_with_promo_codes: z.boolean().default(false),
-  translations: z.object(Object.fromEntries(['en', 'hy'].map((l) => [l, z.object({ title: z.string().max(200), banner_text_locked: z.string().max(400).nullable(),
+  translations: z.object(Object.fromEntries(['en', 'hy', 'ru'].map((l) => [l, z.object({ title: z.string().max(200), banner_text_locked: z.string().max(400).nullable(),
     banner_text_unlocked: z.string().max(400).nullable(), terms_text: z.string().max(4000).nullable() }).partial().optional()]))).optional(),
 });
 const PROMO_COLS = ['name', 'is_enabled', 'starts_at', 'ends_at', 'buy_qty', 'get_qty', 'count_mode', 'repeatable', 'max_free_per_order', 'gift_selection_rule', 'out_of_stock_behaviour', 'stack_with_promo_codes'];

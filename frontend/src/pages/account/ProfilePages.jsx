@@ -89,7 +89,7 @@ export function Settings() {
       {themeError && <Alert>{themeError}</Alert>}
       <h3 className={s.h2}>{t('account.chooseLanguage')}</h3>
       <div className={s.toggles} role="radiogroup">
-        {['hy', 'en'].map((l) => <Radio key={l} name="locale" value={l} checked={data.locale === l} label={l === 'hy' ? 'Հայերեն' : 'English'} onChange={async (v) => { await set({ locale: v }); switchTo(v); }} />)}
+        {['hy', 'ru', 'en'].map((l) => <Radio key={l} name="locale" value={l} checked={data.locale === l} label={{ hy: 'Հայերեն', ru: 'Русский', en: 'English' }[l]} onChange={async (v) => { await set({ locale: v }); switchTo(v); }} />)}
       </div>
       <div className={s.danger}>
         <Button variant="danger" onClick={() => setConfirm(true)}>{t('account.deleteAccount')}</Button>

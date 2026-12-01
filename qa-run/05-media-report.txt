@@ -1,0 +1,104 @@
+Media report — 2026-12-01T16:00:03.267Z — database aop on localhost (read-only)
+
+## Products
+- perfume-01 [active, placeholder product] "Perfume 01" — collections: Collection 01 — 3 image(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-02 [active, placeholder product] "Perfume 02" — collections: Collection 02 — 3 image(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-03 [active, placeholder product] "Perfume 03" — collections: Collection 01 — 3 image(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-04 [active, placeholder product] "Perfume 04" — collections: Collection 02 — 3 image(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-05 [active, placeholder product] "Perfume 05" — collections: Collection 01 — 3 image(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-06 [active, placeholder product] "Perfume 06" — collections: Collection 02 — 3 image(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-07 [active, placeholder product] "Perfume 07" — collections: Collection 01 — 3 image(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-08 [active, placeholder product] "Perfume 08" — collections: Collection 02 — 3 image(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+- perfume-09 [active, placeholder product] "Perfume 09" — collections: Collection 01 — 3 image(s)
+    /assets/figma/bottles/p3.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p1.png  PLACEHOLDER, SHARED with 8 other product(s)
+    /assets/figma/bottles/p2.png  PLACEHOLDER, SHARED with 8 other product(s)
+
+## Collections (brand pages need a brand → collection mapping)
+- collection-01 "Collection 01" active=true products=5 cover=/assets/figma/bottles/p3.png PLACEHOLDER (placeholder collection)
+- collection-02 "Collection 02" active=true products=4 cover=/assets/figma/bottles/p2.png PLACEHOLDER (placeholder collection)
+- collection-03 "Collection 03" active=true products=0 cover=/assets/figma/bottles/p1.png PLACEHOLDER (placeholder collection)
+
+## Homepage sections
+- christmas/hero visible=true (placeholder)
+    /assets/figma/bottles/p1.png  PLACEHOLDER
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+    /assets/figma/bottles/p3.png  PLACEHOLDER
+- christmas/intro visible=true (placeholder) — no images
+- christmas/maison visible=true (placeholder) — no images
+- christmas/new_collections visible=true (placeholder) — no images
+- christmas/featured visible=true (placeholder) — no images
+- christmas/holiday_offers visible=true (placeholder)
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+    /assets/figma/bottles/p1.png  PLACEHOLDER
+- christmas/gift_wrapping visible=true (placeholder) — no images
+- christmas/laboratory visible=true (placeholder) — no images
+- christmas/custom_scent visible=true (placeholder) — no images
+- christmas/gift_cards visible=true (placeholder) — no images
+- christmas/brand_story visible=true (placeholder)
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+- christmas/partners visible=true (placeholder) — no images
+- regular/hero visible=true (placeholder)
+    /assets/figma/bottles/p1.png  PLACEHOLDER
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+    /assets/figma/bottles/p3.png  PLACEHOLDER
+- regular/intro visible=true (placeholder) — no images
+- regular/maison visible=true (placeholder) — no images
+- regular/new_collections visible=true (placeholder) — no images
+- regular/featured visible=true (placeholder) — no images
+- regular/laboratory visible=true (placeholder) — no images
+- regular/custom_scent visible=true (placeholder) — no images
+- regular/gift_cards visible=true (placeholder) — no images
+- regular/brand_story visible=true (placeholder)
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+- regular/partners visible=true (placeholder) — no images
+
+## CMS pages (incl. brand pages)
+- /architect-of-perfumery
+    /assets/figma/bottles/p3.png  PLACEHOLDER
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+- /arsenyan — no images in content
+- /iaapf — no images in content
+- /laboratory
+    /assets/figma/bottles/p3.png  PLACEHOLDER
+- /maison-de-parfum
+    /assets/figma/bottles/p1.png  PLACEHOLDER
+    /assets/figma/bottles/p2.png  PLACEHOLDER
+    /assets/figma/bottles/p3.png  PLACEHOLDER
+- /policies/delivery — no images in content
+- /policies/gift-card — no images in content
+- /policies/privacy — no images in content
+- /policies/purchase — no images in content
+- /policies/returns — no images in content
+- /policies/terms — no images in content
+
+## Website editor (published revision) image overrides
+- regular|p1.png → /uploads/2026-11/71000319-c3f9-413a-9160-f358f8fd2ce6.webp  file "images.jfif"
+
+## Media library summary
+- 8 entries, 3 marked placeholder, 0 with the file missing on disk
+  upload #8 /uploads/2026-11/71000319-c3f9-413a-9160-f358f8fd2ce6.webp "images.jfif" used by 0 product(s)

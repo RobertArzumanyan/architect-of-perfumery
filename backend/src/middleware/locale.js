@@ -4,7 +4,7 @@
  * explicit X-Locale header / ?locale → user's saved preference → 'en'.
  * Accept-Language is deliberately ignored.
  */
-const SUPPORTED = ['en', 'hy'];
+const SUPPORTED = ['en', 'hy', 'ru'];
 
 module.exports = function locale(req, _res, next) {
   const explicit = (req.get('x-locale') || req.query.locale || '').toString().toLowerCase();

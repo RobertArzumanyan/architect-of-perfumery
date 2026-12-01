@@ -1,5 +1,5 @@
 /**
- * Route map. Storefront and account routes exist twice: unprefixed (English, default) and under /hy (Armenian).
+ * Route map. Storefront and account routes exist three times: unprefixed (English, default), /hy (Armenian), /ru (Russian).
  * Admin is not localised by URL (its Figma labels are fixed). Pages are lazy-loaded per area.
  */
 import { lazy, Suspense } from 'react';
@@ -24,20 +24,21 @@ const AuthPages = lazy(() => import('../pages/auth/AuthPages').then((m) => ({ de
 const Register = lazy(() => import('../pages/auth/AuthPages').then((m) => ({ default: m.Register })));
 const Forgot = lazy(() => import('../pages/auth/AuthPages').then((m) => ({ default: m.ForgotPassword })));
 const Reset = lazy(() => import('../pages/auth/AuthPages').then((m) => ({ default: m.ResetPassword })));
+const VerifyEmail = lazy(() => import('../pages/auth/AuthPages').then((m) => ({ default: m.VerifyEmail })));
 const AcceptInvite = lazy(() => import('../pages/auth/AcceptInvite'));
 const AccountLayout = lazy(() => import('../layouts/AccountLayout'));
 const AdminLayout = lazy(() => import('../layouts/AdminLayout'));
 const SiteEditor = lazy(() => import('../pages/admin/siteEditor/SiteEditor'));
 const MediaPage = lazy(() => import('../pages/admin/siteEditor/MediaPage'));
 const DesktopLogin = lazy(() => import('../desktop/DesktopLogin'));
+const PolicyPage = lazy(() => import('../pages/legal/PolicyPage'));
+const ContactPage = lazy(() => import('../pages/legal/ContactPage'));
 
 const acc = (name) => lazy(() => import('../pages/account/AccountPages').then((m) => ({ default: m[name] })));
 const adm = (name) => lazy(() => import('../pages/admin/AdminPages').then((m) => ({ default: m[name] })));
 const A = Object.fromEntries(['Dashboard', 'Personal', 'Orders', 'OrderDetail', 'Wishlist', 'Passport', 'GiftCards', 'Bookings', 'Addresses', 'Notifications', 'Settings', 'Password'].map((n) => [n, acc(n)]));
 const M = Object.fromEntries(['Dashboard', 'Analytics', 'Orders', 'Products', 'Collections', 'Categories', 'Inventory', 'Customers', 'ScentPassports', 'GiftCards',
-  'BookingsCalendar', 'BookingManagement', 'Promo', 'Content', 'Homepage', 'UsersRoles', 'Notifications', 'Settings', 'Payments', 'PaymentTransactions', 'Delivery'].map((n) => [n, adm(n)]));
-
-const POLICIES = ['delivery', 'purchase', 'privacy', 'returns', 'terms', 'gift-card'];
+  'BookingsCalendar', 'BookingManagement', 'Promo', 'Content', 'Homepage', 'UsersRoles', 'Notifications', 'Settings', 'Payments', 'PaymentTransactions', 'Delivery', 'Legal'].map((n) => [n, adm(n)]));
 
 function storeRoutes() {
   return (
@@ -55,7 +56,10 @@ function storeRoutes() {
       <Route path="architect-of-perfumery" element={<ContentPage slug="architect-of-perfumery" />} />
       <Route path="iaapf" element={<ContentPage slug="iaapf" />} />
       <Route path="arsenyan" element={<ContentPage slug="arsenyan" />} />
-      {POLICIES.map((p) => <Route key={p} path={`policies/${p}`} element={<ContentPage slug={`policies/${p}`} />} />)}
+      {/* Legal policies (versioned, Admin → Legal); public, no sign-in. */}
+      <Route path="policies/:key" element={<PolicyPage />} />
+      <Route path="policies/:key/v/:version" element={<PolicyPage />} />
+      <Route path="contact" element={<ContactPage />} />
       <Route path="laboratory" element={<Laboratory />} />
       <Route path="booking" element={<Booking />} />
       <Route path="booking/confirmation/:ref" element={<BookingConfirmation />} />
@@ -64,6 +68,7 @@ function storeRoutes() {
       <Route path="register" element={<Register />} />
       <Route path="forgot-password" element={<Forgot />} />
       <Route path="reset-password/:token" element={<Reset />} />
+      <Route path="verify-email/:token" element={<VerifyEmail />} />
       <Route path="scent-passport" element={<RequireAuth><A.Passport /></RequireAuth>} />
       <Route path="account" element={<RequireAuth><AccountLayout /></RequireAuth>}>
         <Route index element={<A.Dashboard />} />
@@ -87,7 +92,7 @@ function storeRoutes() {
 const ADMIN_ROUTES = [['', 'Dashboard'], ['analytics', 'Analytics'], ['orders', 'Orders'], ['products', 'Products'], ['collections', 'Collections'], ['categories', 'Categories'],
   ['inventory', 'Inventory'], ['customers', 'Customers'], ['scent-passports', 'ScentPassports'], ['gift-cards', 'GiftCards'], ['bookings-calendar', 'BookingsCalendar'],
   ['bookings', 'BookingManagement'], ['promo', 'Promo'], ['content', 'Content'], ['homepage', 'Homepage'], ['users', 'UsersRoles'], ['notifications', 'Notifications'],
-  ['settings', 'Settings'], ['payments', 'Payments'], ['payment-transactions', 'PaymentTransactions'], ['delivery', 'Delivery']];
+  ['settings', 'Settings'], ['payments', 'Payments'], ['payment-transactions', 'PaymentTransactions'], ['delivery', 'Delivery'], ['legal', 'Legal']];
 
 export default function AppRoutes() {
   return (
@@ -101,6 +106,7 @@ export default function AppRoutes() {
           {ADMIN_ROUTES.map(([p, c]) => { const C = M[c]; return p ? <Route key={p} path={p} element={<C />} /> : <Route key="i" index element={<C />} />; })}
         </Route>
         <Route path="/hy" element={<StoreLayout />}>{storeRoutes()}</Route>
+        <Route path="/ru" element={<StoreLayout />}>{storeRoutes()}</Route>
         <Route path="/" element={<StoreLayout />}>{storeRoutes()}</Route>
       </Routes>
     </Suspense>

@@ -13,7 +13,7 @@ function mount(api, { path, table, tr, fk, permission, fields, trFields, summary
   const P = { permission };
   const body = z.object({
     ...fields,
-    translations: z.object(Object.fromEntries(['en', 'hy'].map((l) => [l, z.object(trFields).partial().optional()]))).optional(),
+    translations: z.object(Object.fromEntries(['en', 'hy', 'ru'].map((l) => [l, z.object(trFields).partial().optional()]))).optional(),
   });
 
   async function saveTranslations(c, id, translations) {

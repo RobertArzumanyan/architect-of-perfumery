@@ -8,6 +8,12 @@ export const publicApi = {
   page: (slug) => api.get(`/content/pages/${slug.split('/').map(encodeURIComponent).join('/')}`),
   collections: () => api.get('/content/collections'),
 };
+/** Legal policies (bank VPOS compliance): public, no sign-in. */
+export const legalApi = {
+  overview: () => api.get('/public/legal'),
+  policy: (key) => api.get(`/public/legal/policies/${encodeURIComponent(key)}`),
+  version: (key, v) => api.get(`/public/legal/policies/${encodeURIComponent(key)}/versions/${encodeURIComponent(v)}`),
+};
 export const authApi = {
   me: () => api.get('/auth/me'),
   login: (b) => api.post('/auth/login', b),
@@ -16,6 +22,8 @@ export const authApi = {
   forgot: (b) => api.post('/auth/forgot-password', b),
   reset: (b) => api.post('/auth/reset-password', b),
   acceptInvite: (b) => api.post('/auth/accept-invite', b),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }),
+  resendVerification: () => api.post('/auth/resend-verification'),
 };
 export const catalogApi = {
   products: (query) => api.get('/products', { query }),

@@ -17,8 +17,10 @@ import { useForm, useUserPrefill } from '../../hooks/useForm';
 import { bookingApi } from '../../services/endpoints';
 import { newIdempotencyKey, ApiError } from '../../services/http';
 import { useAuth } from '../../store/AuthContext';
+import { LegalConsent, useAcceptance } from '../../components/legal/Legal';
 import { useI18n } from '../../i18n';
-import { formatMonth, formatLongDate, formatTime, cx } from '../../utils/format';
+import { formatMonth, formatLongDate, formatTime, formatAmd, cx } from '../../utils/format';
+import { useTheme } from '../../store/ThemeContext';
 
 const TZ = 'Asia/Yerevan';
 const pad = (n) => String(n).padStart(2, '0');
@@ -188,6 +190,10 @@ export default function BookingSection({ id, className }) {
   const [slotId, setSlotId] = useState(null);
   const [participants, setParticipants] = useState(1);
   const [error, setError] = useState(null);
+  const legal = useAcceptance('booking');
+  const [accepted, setAccepted] = useState(false);
+  const [consentError, setConsentError] = useState(null);
+  const { refresh: refreshBootstrap } = useTheme();
   const key = useRef(newIdempotencyKey());
   const inflight = useRef(false);
   const detailsRef = useRef(null);
@@ -223,10 +229,12 @@ export default function BookingSection({ id, className }) {
 
   const submit = form.handleSubmit(async (v) => {
     if (inflight.current || !slot) return; // duplicate clicks / Enter presses while a request is running
+    if (legal.termsPublished && !accepted) { setConsentError(t('legal.required')); return; }
     inflight.current = true;
-    setError(null);
+    setError(null); setConsentError(null);
     try {
-      const r = await bookingApi.book({ slotId: slot.id, participants, firstName: v.firstName, lastName: v.lastName, phone: v.phone, email: v.email, ...(v.notes ? { notes: v.notes } : {}) }, key.current);
+      const r = await bookingApi.book({ slotId: slot.id, participants, firstName: v.firstName, lastName: v.lastName, phone: v.phone, email: v.email, ...(v.notes ? { notes: v.notes } : {}),
+        ...(legal.termsPublished ? { legal: { accept: true, versions: legal.versions } } : {}) }, key.current);
       if (!r || !r.ref) throw new ApiError(500, null); // never show success without a stored booking
       key.current = newIdempotencyKey();
       refreshAvailability();
@@ -236,6 +244,8 @@ export default function BookingSection({ id, className }) {
       if (!network) key.current = newIdempotencyKey(); // a definitive answer: the next attempt is a new request
       if (network) setError(t('booking.error.network'));
       else if (['SLOT_FULL', 'SLOT_TOO_SOON', 'SLOT_NOT_FOUND'].includes(e.code)) { setError(t('booking.slotTaken')); setSlotId(null); refreshAvailability(); }
+      else if (e.code === 'POLICY_CHANGED') { setAccepted(false); setConsentError(t('legal.changed')); refreshBootstrap().catch(() => {}); }
+      else if (e.code === 'TERMS_NOT_PUBLISHED') setError(t('legal.unavailable'));
       else if (e.code === 'BOOKING_DUPLICATE') setError(t('booking.error.duplicate', { ref: (e.details && e.details.ref) || '—' }));
       else if (e.code === 'VALIDATION_FAILED') { form.setErrors(serverFieldErrors(e) || {}); setError(t('booking.error.validation')); }
       else if (e.status === 503) setError(t('booking.error.unavailable'));
@@ -266,6 +276,7 @@ export default function BookingSection({ id, className }) {
               <div><dt>{t('booking.date')}</dt><dd data-empty={!date || undefined}>{date ? formatLongDate(noonOf(date), locale) : t('booking.notSelected')}</dd></div>
               <div><dt>{t('booking.time')}</dt><dd data-empty={!slot || undefined}>{slot ? `${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}` : t('booking.notSelected')}</dd></div>
               <div><dt>{t('booking.duration')}</dt><dd>{t('booking.minutes', { n: duration })}</dd></div>
+              {service && service.visit_price_amd != null && <div><dt>{t('booking.price')}</dt><dd data-testid="booking-price">{service.visit_price_amd > 0 ? formatAmd(service.visit_price_amd) : t('booking.free')}</dd></div>}
             </dl>
             <fieldset className={s.fields} disabled={busy}>
               <legend className="sr-only">{t('booking.yourDetails')}</legend>
@@ -287,6 +298,7 @@ export default function BookingSection({ id, className }) {
                 <span className={s.counter} aria-hidden="true">{notes.length}/1000</span>
               </div>
             </fieldset>
+            <LegalConsent set="booking" checked={accepted} onChange={(v) => { setAccepted(v); if (v) setConsentError(null); }} error={consentError} testid="booking-consent" />
             {error && <div className={s.error}><Alert>{error}</Alert></div>}
             <Button type="submit" block className={s.submit} loading={busy} disabled={!slot || busy} aria-describedby="bk-note">
               {slot ? t('booking.submit') : t('booking.chooseTimeFirst')}

@@ -19,7 +19,7 @@ module.exports = {
   settings: z.object({
     notifyEmail: z.boolean().optional(), notifySms: z.boolean().optional(),
     newsletter: z.boolean().optional(), holidayOffers: z.boolean().optional(),
-    locale: z.enum(['en', 'hy']).optional(),
+    locale: z.enum(['en', 'hy', 'ru']).optional(),
   }),
   password: z.object({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(8).max(200) }),
   deleteAccount: z.object({ password: z.string().min(1).max(200) }),

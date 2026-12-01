@@ -18,5 +18,6 @@ require('./content.admin').register(api);
 require('../site-editor/siteEditor.admin').register(api, { upload });
 require('./config.admin').register(api, { upload });
 require('./payments.admin').register(api);
+require('../legal/legal.routes').register(api);
 
 module.exports = api.router;

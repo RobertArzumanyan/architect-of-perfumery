@@ -20,7 +20,9 @@
 .lang button[aria-current='true'] { color: var(--c-text); font-weight: 500; }
 .lang span { color: var(--c-line-strong); }
 .mobileOnly { display: none; }
-@media (max-width: 1180px) {
+/* Three languages (EN · ՀՅ · РУ) need a little more room between the Figma nav and the tools on narrower desktops. */
+@media (max-width: 1440px) { .tools { gap: 15px; } .lang { gap: 4px; font-size: 13px; } }
+@media (max-width: 1240px) {
   .nav, .desktopOnly { display: none; }
   .mobileOnly { display: inline-flex; }
   .headerInner { height: 63px; }
@@ -47,7 +49,7 @@
 /* ===== Footer — Regular #1f3d2f / Christmas #0b2f26 with snowy treeline ===== */
 .footer { position: relative; background: var(--c-footer); color: #fff; }
 /* 12 Footer — desktop 1440×460: logo y 50, columns at x 520 / 800, rows every 34 px, rule y 390, © y 415 */
-.footerInner { max-width: var(--frame); margin: 0 auto; padding: 50px var(--gutter) 30px; display: grid; grid-template-columns: 448px 280px 1fr; }
+.footerInner { max-width: var(--frame); margin: 0 auto; padding: 50px var(--gutter) 30px; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 220px) minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 .footerBrand img { width: 67px; height: 100px; object-fit: contain; }
 .footerWord { margin-top: 18px; font-size: 22px; line-height: 25px; letter-spacing: 4px; }
 .footerTag { margin-top: 17px; font-size: 14px; line-height: 16px; color: var(--c-on-dark-muted); }
@@ -55,6 +57,10 @@
 .footerList { display: flex; flex-direction: column; gap: 18px; font-size: 14px; line-height: 16px; }
 .footerList a:hover { color: var(--c-on-dark-muted); }
 .footerBottom { grid-column: 1 / -1; margin-top: 82px; padding-top: 24px; border-top: 1px solid var(--c-footer-line); font-size: 13px; line-height: 15px; color: var(--c-on-dark-muted); }
+.footerBottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
+.footerMuted { color: var(--c-on-dark-muted); white-space: pre-line; }
+.footerSocial { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.footerList a { overflow-wrap: anywhere; }
 .snowEdge { display: block; width: 100%; height: 64px; background: var(--c-page); }
 .treeline { position: relative; height: 112px; background: var(--c-page); overflow: hidden; }
 .treeline svg, .treeline img { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
@@ -70,7 +76,9 @@
   .footerList { gap: 12px; }
   nav + nav .footerHead { margin: 30px 0 17px; }
   nav + nav .footerList { gap: 15px; font-size: 12px; line-height: 13px; }
-  .footerBottom { margin-top: 81px; padding-top: 0; border-top: 0; font-size: 12px; line-height: 13px; }
+  .footerBottom { margin-top: 48px; padding-top: 0; border-top: 0; font-size: 12px; line-height: 16px; flex-direction: column; align-items: flex-start; }
+  div + .footerBottom { margin-top: 48px; }
+  .footerInner > div[data-testid='footer-contacts'] .footerHead { margin: 30px 0 17px; }
 }
 
 /* ===== Page title — Figma "Desktop / Page Title" 1440×380 ===== */
@@ -81,7 +89,8 @@
 .pageTitleText { margin-top: 24px; font-size: 16px; color: var(--c-muted); white-space: pre-line; }
 [data-theme='christmas'] .pageTitleText { color: #f2dc9b; }
 .pageTitleMeta { position: absolute; left: var(--gutter); top: 262px; font-size: 16px; line-height: 18px; color: var(--c-muted); } /* Figma 41 / 60: meta line at y 256–264 of the 380 band */
-@media (max-width: 1023px) { .pageTitleMeta { top: 173px; font-size: 14px; } .pageTitleInner { min-height: 320px; padding-top: 80px; } .pageTitleTitle { font-size: 40px; line-height: 48px; } }
+/* Mobile: a long title wraps to several lines, so the meta line follows the text instead of a fixed y. */
+@media (max-width: 1023px) { .pageTitleMeta { position: static; padding: 16px var(--gutter) 32px; font-size: 14px; } .pageTitleInner { min-height: 320px; padding-top: 80px; } .pageTitleTitle { font-size: 40px; line-height: 48px; } }
 
 /* ===== Mobile menu / search ===== */
 .mmHead { display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 20px; border-bottom: 1px solid var(--c-line); }

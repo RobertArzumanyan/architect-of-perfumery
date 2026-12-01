@@ -17,7 +17,7 @@ const productBody = z.object({
   scent_family_id: z.number().int().positive().nullable().optional(), intensity: z.enum(['light', 'medium', 'dense']).nullable().optional(),
   longevity_pct: z.number().int().min(0).max(100).nullable().optional(), intensity_pct: z.number().int().min(0).max(100).nullable().optional(),
   is_new: z.boolean().optional(), is_bestseller: z.boolean().optional(), is_gift_suggestion: z.boolean().optional(), is_placeholder: z.boolean().optional(),
-  translations: z.object({ en: productTr.optional(), hy: productTr.optional() }).optional(),
+  translations: z.object({ en: productTr.optional(), hy: productTr.optional(), ru: productTr.optional() }).optional(),
   categoryIds: z.array(z.number().int().positive()).optional(), collectionIds: z.array(z.number().int().positive()).optional(),
   notes: z.array(z.object({ noteId: z.number().int().positive(), tier: z.enum(['top', 'heart', 'base']) })).optional(),
 });

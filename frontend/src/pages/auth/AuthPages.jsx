@@ -1,5 +1,5 @@
 /** 50 Login, 51 Register, 52 Forgot password and the reset form opened from the e-mail link. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import s from './auth.module.css';
@@ -9,6 +9,7 @@ import { useForm } from '../../hooks/useForm';
 import { useAuth } from '../../store/AuthContext';
 import { authApi } from '../../services/endpoints';
 import { useI18n } from '../../i18n';
+import { PolicyLinks, useAcceptance } from '../../components/legal/Legal';
 
 const email = z.string().trim().email('validation.email');
 const password = z.string().min(8, 'validation.passwordMin').max(200);
@@ -72,6 +73,7 @@ export function Register() {
         </div>
         {error && <div className={s.alert}><Alert>{error}</Alert></div>}
         <Button type="submit" block className={s.submit} loading={form.submitting}>{t('auth.registerCta')}</Button>
+        <RegisterLegal />
       </form>
       <div className={s.links}><Link to={href('/login')}>{t('auth.haveAccountLink')}</Link></div>
     </AuthShell>
@@ -126,4 +128,57 @@ export function ResetPassword() {
       <div className={s.links}><Link to={href('/login')}>{t('auth.backToLogin')}</Link></div>
     </AuthShell>
   );
+}
+
+/** Link from the verification e-mail: confirms the address and shows the result (verified / already / expired / invalid). */
+export function VerifyEmail() {
+  const { token } = useParams();
+  const { t, href } = useI18n();
+  const { user, refresh, ready } = useAuth();
+  const [state, setState] = useState({ status: 'loading' });
+  const ran = useRef(false);
+  useEffect(() => {
+    // Wait for the session check: a signed-in browser needs its CSRF token before this POST (otherwise 403).
+    if (!ready || ran.current) return; ran.current = true; // one request even in React StrictMode
+    authApi.verifyEmail(token)
+      .then((r) => { setState({ status: r.status }); refresh().catch(() => {}); })
+      .catch((e) => setState({ status: e.code === 'VERIFICATION_TOKEN_EXPIRED' ? 'expired' : e.status === 400 ? 'invalid' : 'error', message: e.message }));
+  }, [token, refresh, ready]);
+  const ok = state.status === 'verified' || state.status === 'already_verified';
+  return (
+    <AuthShell title={t('verify.title')} lead={null}>
+      <div className={s.alert} data-testid="verify-result" data-status={state.status}>
+        {state.status === 'loading' ? <p>{t('common.loading')}</p>
+          : <Alert tone={ok ? 'info' : 'error'}>{ok ? t(`verify.${state.status}`) : state.status === 'error' ? (state.message || t('common.error')) : t(`verify.${state.status}`)}</Alert>}
+      </div>
+      {(state.status === 'expired' || state.status === 'invalid') && (user ? <ResendVerification /> : <p className={s.links}>{t('verify.signInToResend')}</p>)}
+      <div className={s.links}><Link to={href(user ? '/account' : '/login')}>{t(user ? 'verify.toAccount' : 'auth.backToLogin')}</Link></div>
+    </AuthShell>
+  );
+}
+
+/** "Send the confirmation e-mail again" (server: once a minute + auth rate limit). */
+export function ResendVerification({ compact }) {
+  const { t } = useI18n();
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    try { const r = await authApi.resendVerification(); setSt({ tone: 'info', text: t(r.status === 'already_verified' ? 'verify.already_verified' : 'verify.sent') }); }
+    catch (e) { setSt({ tone: 'error', text: e.message }); } finally { setBusy(false); }
+  };
+  return (
+    <div className={compact ? undefined : s.alert} data-testid="verify-resend">
+      <Button variant="secondary" size="sm" loading={busy} onClick={send}>{t('verify.resend')}</Button>
+      {st && <div style={{ marginTop: 10 }}><Alert tone={st.tone}>{st.text}</Alert></div>}
+    </div>
+  );
+}
+
+/** Personal data notice under "Create account" (links to the published privacy documents). */
+function RegisterLegal() {
+  const { t } = useI18n();
+  const { shown } = useAcceptance('register');
+  if (!shown.length) return null;
+  return <p style={{ marginTop: 16, fontSize: 13, lineHeight: '20px', color: 'var(--c-muted)' }} data-testid="register-legal"><PolicyLinks policies={shown} lead={t('legal.registerLead')} /></p>;
 }

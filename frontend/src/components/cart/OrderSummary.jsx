@@ -34,9 +34,15 @@ function CodeField({ id, label, onApply }) {
 
 const Row = ({ label, value }) => <div className={s.row}><span>{label}</span><span>{value}</span></div>;
 
-export default function OrderSummary({ cart, cta, variant = 'cart' }) {
+export default function OrderSummary({ cart, cta, variant = 'cart', onChanged }) {
   const { t } = useI18n();
-  const { applyPromo, removePromo, applyGiftCard, removeAppliedGiftCard, busy } = useCart();
+  const ctx = useCart();
+  const { busy } = ctx;
+  // Checkout shows its own quote (with delivery): after a code is applied / removed it must be re-quoted, otherwise
+  // the applied gift card and the new total never appear and "Pay" fails with PRICING_CHANGED.
+  const after = (fn) => async (...a) => { const r = await fn(...a); if (onChanged) await onChanged(); return r; };
+  const applyPromo = after(ctx.applyPromo); const removePromo = after(ctx.removePromo);
+  const applyGiftCard = after(ctx.applyGiftCard); const removeAppliedGiftCard = after(ctx.removeAppliedGiftCard);
   const x = cart.totals;
   const discount = x.promoGiftDiscount + x.promoCodeDiscount;
   const checkout = variant === 'checkout';

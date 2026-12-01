@@ -9,7 +9,7 @@ import { z } from 'zod';
 import s from './checkout.module.css';
 import Seo from '../../components/layout/Seo';
 import OrderSummary from '../../components/cart/OrderSummary';
-import { Button, Input, Radio, Checkbox, Alert, LoadingState, EmptyState } from '../../components/ui';
+import { Button, Input, Radio, Checkbox, Alert, LoadingState, ErrorState, EmptyState } from '../../components/ui';
 import { useForm, useUserPrefill } from '../../hooks/useForm';
 import { useApi, setCache } from '../../hooks/useApi';
 import { checkoutApi } from '../../services/endpoints';
@@ -19,6 +19,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useTheme } from '../../store/ThemeContext';
 import { useI18n } from '../../i18n';
 import { formatAmd } from '../../utils/format';
+import { LegalConsent, PaymentLogos, useAcceptance } from '../../components/legal/Legal';
 
 const req = (max) => z.string().trim().min(1, 'validation.required').max(max);
 const schema = (needsAddress, guest) => z.object({
@@ -46,11 +47,16 @@ export default function Checkout() {
   const { t, href } = useI18n();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { bootstrap } = useTheme();
+  const { bootstrap, bootstrapError, refresh } = useTheme();
   const { cart: cartCtx, count, update, busy } = useCart();
   const methods = (bootstrap && bootstrap.deliveryMethods) || [];
   const ORDER = ['card', 'idram', 'cod']; // Figma 42 order: bank card, Idram, cash on delivery
-  const payments = ((bootstrap && bootstrap.paymentMethods) || []).slice().sort((a, b) => ORDER.indexOf(a.method) - ORDER.indexOf(b.method));
+  // Only methods that are enabled AND working are offered (never an unapproved method shown as an option).
+  const payments = ((bootstrap && bootstrap.paymentMethods) || []).filter((p) => p.available).sort((a, b) => ORDER.indexOf(a.method) - ORDER.indexOf(b.method));
+  const legal = useAcceptance('order');
+  const [accepted, setAccepted] = useState(false);
+  const [consentError, setConsentError] = useState(null);
+  const business = (bootstrap && bootstrap.business) || {};
   const [deliveryId, setDeliveryId] = useState(null);
   const delivery = methods.find((m) => m.id === deliveryId) || methods[0];
   const { data: quote, refetch } = useApi(`cart:quote:${delivery ? delivery.id : ''}`, () => checkoutApi.quote(delivery && delivery.id), { staleMs: 0 });
@@ -70,6 +76,9 @@ export default function Checkout() {
   const cart = quote || cartCtx;
 
   if (!cart) return <LoadingState />;
+  // Without the store settings (payment / delivery methods) checkout cannot be shown correctly: never present a
+  // failed load as "no payment methods".
+  if (!bootstrap) return bootstrapError ? <ErrorState error={bootstrapError} onRetry={() => refresh().catch(() => {})} /> : <LoadingState />;
   if (count === 0) return <div className="container" style={{ padding: '120px 0' }}><EmptyState title={t('cart.empty')} action={<Button to={href('/shop')}>{t('cart.continue')}</Button>} /></div>;
 
   const allWrapped = cart.lines.length > 0 && cart.lines.every((l) => l.giftWrapOptionId);
@@ -77,9 +86,13 @@ export default function Checkout() {
   const toggleWrap = async (on) => { for (const l of cart.lines) await update(l.itemId, l.quantity, on && wrapOption ? wrapOption.id : null); refetch(); };
 
   const submit = form.handleSubmit(async (v) => {
-    setError(null); setPlacing(true);
+    setError(null);
+    // Terms and Conditions must be accepted before payment (bank VPOS requirement); the server re-checks the versions.
+    if (legal.termsPublished && !accepted) { setConsentError(t('legal.required')); return; }
+    setConsentError(null); setPlacing(true);
     try {
       const body = {
+        legal: legal.termsPublished ? { accept: true, versions: legal.versions } : undefined,
         pricingHash: cart.pricingHash, paymentMethod: pay, deliveryMethodId: delivery && delivery.id,
         email: guest ? v.email : user.email, phone: v.phone,
         address: needsAddress ? { firstName: v.firstName, lastName: v.lastName, phone: v.phone, city: v.city, addressLine: v.addressLine } : undefined,
@@ -94,6 +107,8 @@ export default function Checkout() {
       navigate(href(`/checkout/${page}/${num}${guest ? `?email=${encodeURIComponent(body.email)}` : ''}`));
     } catch (e) {
       if (e instanceof ApiError && e.code === 'PRICING_CHANGED') { setError(t('checkout.pricingChanged')); idemKey.current = newIdempotencyKey(); refetch(); }
+      else if (e instanceof ApiError && e.code === 'POLICY_CHANGED') { setAccepted(false); setConsentError(t('legal.changed')); idemKey.current = newIdempotencyKey(); refresh().catch(() => {}); }
+      else if (e instanceof ApiError && e.code === 'TERMS_NOT_PUBLISHED') setError(t('legal.unavailable'));
       else if (!form.applyServerErrors(e)) setError(e.message || t('common.error'));
     } finally { setPlacing(false); }
   });
@@ -126,20 +141,25 @@ export default function Checkout() {
             <p className="eyebrow">{t('checkout.paymentMethod')}</p>
             <div className={s.payList} role="radiogroup">
               {total > 0 && payments.map((p) => (
-                <div key={p.method} className={s.pay} data-checked={pay === p.method} data-disabled={!p.available}>
-                  <Radio name="payment" value={p.method} checked={pay === p.method} disabled={!p.available} onChange={setPayment} label={t(`checkout.${p.method}`)} />
-                  {!p.available && <small>{t('checkout.notConfigured')}</small>}
+                <div key={p.method} className={s.pay} data-checked={pay === p.method} data-testid={`pay-${p.method}`}>
+                  <Radio name="payment" value={p.method} checked={pay === p.method} onChange={setPayment} label={t(`checkout.${p.method}`)} />
                 </div>
               ))}
             </div>
+            {total > 0 && !payments.length && <div style={{ marginTop: 12 }}><Alert>{t('checkout.noMethods')}</Alert></div>}
+            <PaymentLogos className={s.logos} />
             {pay === 'card' && <p className={s.note}>{t('checkout.cardSecureNote')}</p>}
+            {(pay === 'card' || pay === 'idram') && total > 0 && <p className={s.note} data-testid="redirect-note">{t('checkout.redirectNote')}</p>}
+            <p className={s.note} data-testid="currency-note">{t('checkout.currencyNote')}</p>
+            {business.legalName && business.address && <p className={s.note} data-testid="merchant-note">{t('checkout.merchant', { name: business.legalName, address: business.address })}</p>}
             {wrapOption && <div className={s.wrapRow}><Checkbox checked={allWrapped} disabled={busy} onChange={toggleWrap} label={`${t('checkout.giftWrap')} (+${formatAmd(wrapOption.price_amd)})`} /></div>}
           </section>
+          <LegalConsent set="order" checked={accepted} onChange={(v) => { setAccepted(v); if (v) setConsentError(null); }} error={consentError} />
           {error && <div style={{ marginTop: 20 }}><Alert>{error}</Alert></div>}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
-        <OrderSummary cart={cart} variant="checkout" cta={
-          <Button variant="checkout" block loading={placing} disabled={busy || (total > 0 && !pay)} onClick={submit}>{t(pay === 'cod' || total === 0 ? 'checkout.placeOrder' : 'checkout.pay')}</Button>
+        <OrderSummary cart={cart} variant="checkout" onChanged={refetch} cta={
+          <Button variant="checkout" block loading={placing} disabled={busy || (total > 0 && !pay)} onClick={submit} data-testid="place-order">{t(pay === 'cod' || total === 0 ? 'checkout.placeOrder' : 'checkout.pay')}</Button>
         } />
       </div>
     </>

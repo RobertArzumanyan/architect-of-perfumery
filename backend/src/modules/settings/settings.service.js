@@ -35,13 +35,18 @@ async function bootstrap(locale) {
     const ready = method === 'cod' ? true : await providers.isAvailable(providers.forMethod(method)).catch(() => false);
     return { method, enabled: r.is_enabled, available: r.is_enabled && ready };
   }));
+  const legal = require('../legal/legal.service');
+  const available = paymentMethods.filter((m) => m.available).map((m) => m.method);
+  const [policies, business, paymentBrands] = await Promise.all([legal.publicList(locale), legal.publicProfile(locale), legal.publicBrands(available)]);
   return {
     theme, themeVersion: s.theme_version,
-    locales: ['en', 'hy'], defaultLocale: 'en',
+    locales: ['en', 'hy', 'ru'], defaultLocale: 'en',
     storeName: s.store_name, currency: s.currency,
     holidayCountdownAt: s.holiday_countdown_at,
     activePromotion: await promo.activePublicSummary(locale),
     deliveryMethods, giftWrapOptions, paymentMethods,
+    // Merchant (VPOS) compliance: published policies, public business contacts, logos of the working payment methods.
+    legal: { policies }, business, paymentBrands,
   };
 }
 

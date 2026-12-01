@@ -11,7 +11,7 @@ module.exports = {
     firstName: z.string().trim().min(1).max(100),
     lastName: z.string().trim().min(1).max(100),
     phone: z.string().trim().max(40).optional(),
-    locale: z.enum(['en', 'hy']).optional(),
+    locale: z.enum(['en', 'hy', 'ru']).optional(),
   }),
   login: z.object({ email, password: z.string().min(1).max(200) }),
   forgotPassword: z.object({ email }),

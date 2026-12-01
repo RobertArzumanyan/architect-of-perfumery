@@ -27,6 +27,7 @@ api.post('/bookings', {
     slotId: z.number().int().positive(), participants: z.number().int().min(1).max(20),
     firstName: name, lastName: name, phone,
     email: z.string().trim().toLowerCase().max(254).email(), notes: z.string().trim().max(1000).optional(),
+    legal: z.object({ accept: z.boolean(), versions: z.record(z.coerce.number().int().positive()).default({}) }).strict().optional(),
   }),
 }, async (req, res) => res.status(201).json(await s.create(req, req.body, req.get('idempotency-key'))));
 const refP = z.object({ ref: z.string().regex(/^B\d{6}$/) });

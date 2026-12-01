@@ -14,7 +14,7 @@ import { isEditorFrame, mark } from './markers';
 
 const EMPTY = { text: { all: {}, regular: {}, christmas: {} }, images: {}, styles: {}, tokens: {} };
 const Ctx = createContext(null);
-const localeOf = (pathname) => (pathname === '/hy' || pathname.startsWith('/hy/') || pathname.startsWith('/admin') ? 'hy' : 'en');
+const localeOf = (pathname) => (pathname.startsWith('/admin') ? 'hy' : (/^\/(hy|ru)(?=\/|$)/.exec(pathname) || [null, 'en'])[1]);
 
 /** Draft document (all locales) → the same per-locale shape the public endpoint returns. */
 export function viewOf(doc, locale) {

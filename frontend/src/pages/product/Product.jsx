@@ -1,6 +1,6 @@
 /** 40 Product page — every value comes from GET /products/:slug (prices, stock, notes, meters, reviews). */
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import s from './product.module.css';
 import Seo from '../../components/layout/Seo';
 import ProductCard from '../../components/product/ProductCard';
@@ -15,7 +15,8 @@ import { formatAmd } from '../../utils/format';
 import shelfPhoto from '../../assets/figma/photos/lab-shelf.jpg';
 
 const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg>;
-const names = (list) => list.map((n) => n.name).join(', ');
+const names = (list) => (list || []).map((n) => n.name).join(', ');
+const TIERS = [['top', 'product.top'], ['heart', 'product.heart'], ['base', 'product.base']];
 
 export default function Product() {
   const { slug } = useParams();
@@ -32,6 +33,9 @@ export default function Product() {
   const [wrap, setWrap] = useState(false);
   const [wish, setWish] = useState(null);
   const [actionError, setActionError] = useState(null);
+  // Opening another perfume (similar products, search) reuses this page: start its choices fresh, so a volume,
+  // quantity or gallery position picked for the previous perfume is never carried into the next one's cart.
+  useEffect(() => { setImg(0); setVariantId(null); setQty(1); setWrap(false); setWish(null); setActionError(null); }, [slug]);
 
   if (error && error.status === 404) return <div className="container" style={{ padding: '120px 0' }}><EmptyState title={t('product.notFound')} action={<Button to={href('/shop')}>{t('empty.toShop')}</Button>} /></div>;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
@@ -92,20 +96,24 @@ export default function Product() {
           </div>
           {actionError && <Alert>{actionError}</Alert>}
           {wrapOption && <div className={s.wrapRow}><Checkbox checked={wrap} onChange={setWrap} label={t('product.giftWrap', { price: formatAmd(wrapOption.price_amd) })} /></div>}
-          <p className={s.delivery}><Icon name="truck" />{t('product.deliveryInfo')}</p>
+          <p className={s.delivery}><Icon name="truck" /><Link to={href('/policies/delivery')} style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>{t('product.deliveryInfo')}</Link></p>
+          <p className={s.delivery} style={{ marginTop: 6 }}>{t('footer.pricesAmd')}</p>
         </div>
       </div>
 
-      <section className={s.notes}>
-        <div className="container"><div className={s.notesText}>
-          <p className="eyebrow">{t('product.notesEyebrow')}</p>
-          <h2 className={s.notesTitle}>{t('product.notesTitle')}</h2>
-          {[['top', 'product.top'], ['heart', 'product.heart'], ['base', 'product.base']].map(([k, label]) => (
-            <div key={k} className={s.noteRow}><b>{t(label)}</b><span>{names(p.notes[k])}</span></div>
-          ))}
-        </div></div>
-        <img className={s.notesPhoto} src={shelfPhoto} alt="" />
-      </section>
+      {/* Only the tiers that have notes; a perfume without notes shows no empty notes section. */}
+      {TIERS.some(([k]) => p.notes && p.notes[k] && p.notes[k].length) && (
+        <section className={s.notes} data-testid="product-notes">
+          <div className="container"><div className={s.notesText}>
+            <p className="eyebrow">{t('product.notesEyebrow')}</p>
+            <h2 className={s.notesTitle}>{t('product.notesTitle')}</h2>
+            {TIERS.filter(([k]) => p.notes[k] && p.notes[k].length).map(([k, label]) => (
+              <div key={k} className={s.noteRow}><b>{t(label)}</b><span>{names(p.notes[k])}</span></div>
+            ))}
+          </div></div>
+          <img className={s.notesPhoto} src={shelfPhoto} alt="" />
+        </section>
+      )}
 
       <section className={s.about}>
         <div className={s.aboutArt}>{images[1] && <img src={images[1].url} alt="" />}{!images[1] && images[0] && <img src={images[0].url} alt="" />}</div>
